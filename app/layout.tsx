@@ -9,6 +9,7 @@ import { Inter, Playfair_Display } from "next/font/google";
 import { MotionProvider } from "@/components/MotionProvider";
 import ScrollFeatures from "@/components/ScrollFeatures";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import "./globals.css";
 
@@ -88,6 +89,7 @@ export default function RootLayout({
             {children}
           </MotionProvider>
           <SpeedInsights />
+          <Analytics />
         </ThemeProvider>
       </body>
     </html>
