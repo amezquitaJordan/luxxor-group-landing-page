@@ -36,9 +36,13 @@ describe("tabla de fotos (scripts/fotos.config.mjs)", () => {
     for (const foto of Object.values(contenidoFotos)) expect(foto.alt).not.toMatch(prohibidas);
   });
 
-  it("las fotos 5, 6 y 7 recortan la franja de la fecha", () => {
-    for (const origen of ["5.jpeg", "6.jpeg", "7.jpeg"]) {
-      expect(fotos.find((f) => f.origen === origen)?.recorteInferior).toBeGreaterThanOrEqual(90);
+  it("las fotos 5, 6 y 7 recortan la franja de la fecha (≥ 90 px abajo)", () => {
+    // Alto del original: 5 → 1600 px, 6 y 7 → 1200 px.
+    const altoOriginal: Record<string, number> = { "5.jpeg": 1600, "6.jpeg": 1200, "7.jpeg": 1200 };
+    for (const [origen, alto] of Object.entries(altoOriginal)) {
+      const foto = fotos.find((f) => f.origen === origen);
+      const quitadoAbajo = foto?.recorte ? alto - (foto.recorte.arriba + foto.recorte.alto) : (foto?.recorteInferior ?? 0);
+      expect(quitadoAbajo, origen).toBeGreaterThanOrEqual(90);
     }
   });
 

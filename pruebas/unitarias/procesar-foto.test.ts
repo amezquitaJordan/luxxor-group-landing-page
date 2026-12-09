@@ -3,7 +3,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import sharp from "sharp";
 import { afterAll, describe, expect, it } from "vitest";
-import { escribirOptimizada, exigirSinMetadatos } from "@/scripts/procesar-foto.mjs";
+import { escribirOptimizada, exigirSinMetadatos, regionDeRecorte } from "@/scripts/procesar-foto.mjs";
+import { todasLasFotos } from "@/scripts/fotos.config.mjs";
 
 const carpeta = mkdtempSync(path.join(tmpdir(), "luxxor-foto-"));
 afterAll(() => rmSync(carpeta, { recursive: true, force: true }));
@@ -58,5 +59,50 @@ describe("procesar-foto: color y metadatos", () => {
       .jpeg()
       .toFile(ruta);
     await expect(exigirSinMetadatos(ruta)).rejects.toThrow(/conserva metadatos/);
+  });
+});
+
+describe("procesar-foto: recortes por foto", () => {
+  const meta = { width: 1600, height: 1200 };
+
+  it("regionDeRecorte: sin recorte devuelve null; recorteInferior quita la franja; recorte manda", () => {
+    expect(regionDeRecorte(meta, {})).toBeNull();
+    expect(regionDeRecorte(meta, { recorteInferior: 100 })).toEqual({ left: 0, top: 0, width: 1600, height: 1100 });
+    const recorte = { izquierda: 0, arriba: 130, ancho: 1600, alto: 970 };
+    expect(regionDeRecorte(meta, { recorte, recorteInferior: 100 })).toEqual({ left: 0, top: 130, width: 1600, height: 970 });
+  });
+
+  it("regionDeRecorte: un recorte que se sale de la imagen falla", () => {
+    expect(() => regionDeRecorte(meta, { recorte: { izquierda: 0, arriba: 300, ancho: 1600, alto: 1000 } })).toThrow(/se sale/);
+    expect(() => regionDeRecorte(meta, { recorte: { izquierda: -1, arriba: 0, ancho: 10, alto: 10 } })).toThrow(/se sale/);
+  });
+
+  it("la salida tiene las dimensiones del recorte (y respeta el lado máximo)", async () => {
+    const origen = await sharp({ create: { width: 1600, height: 1200, channels: 3, background: "#789" } }).jpeg().toBuffer();
+    const destino = path.join(carpeta, "recorte.jpg");
+    const r = await escribirOptimizada(origen, { recorte: { izquierda: 0, arriba: 130, ancho: 1600, alto: 970 } }, destino);
+    expect(r.salida).toBe("1600×970");
+    const m = await sharp(destino).metadata();
+    expect([m.width, m.height]).toEqual([1600, 970]);
+  });
+
+  it("toda foto con recorte declara su motivo", () => {
+    for (const foto of todasLasFotos.filter((f) => "recorte" in f || "recorteInferior" in f)) {
+      expect("motivoRecorte" in foto && String(foto.motivoRecorte).length > 10, foto.destino).toBe(true);
+    }
+  });
+
+  it("las salidas publicadas con recorte miden lo esperado", async () => {
+    const esperadas: Record<string, [number, number]> = {
+      "obra-cimentacion-2.jpg": [1600, 970],
+      "obra-ladera.jpg": [1200, 1270],
+      "caso-vivienda-construida.jpg": [444, 254],
+      "caso-vivienda-modelo.jpg": [408, 220],
+      "caso-vivienda-render.jpg": [420, 232],
+    };
+    for (const [archivo, [ancho, alto]] of Object.entries(esperadas)) {
+      const m = await sharp(path.join(process.cwd(), "activos/fotos", archivo)).metadata();
+      expect([m.width, m.height], archivo).toEqual([ancho, alto]);
+    }
   });
 });

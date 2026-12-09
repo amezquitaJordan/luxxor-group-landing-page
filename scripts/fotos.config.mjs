@@ -11,9 +11,14 @@
  *   - recorteInferior: píxeles que se quitan abajo para ocultar la marca de fecha de la cámara
  *     (medida en los originales: la fecha ocupa la franja de 55–80 px sobre el borde inferior).
  *   - recorte: región { izquierda, arriba, ancho, alto } en píxeles del original, para sacar de cuadro
- *     lo que no debe publicarse (un cuadro, una cama con herramientas, reflejos).
+ *     lo que no debe publicarse (un cuadro, una cama con herramientas, reflejos, marcas de terceros).
+ *   - motivoRecorte: OBLIGATORIO en toda foto con recorte o recorteInferior (lo exige la prueba y se
+ *     documenta en el README).
  *   - Toda salida se escribe sin metadatos (sin EXIF, GPS, fecha ni cámara): ver optimizar-fotos.mjs.
  */
+
+/** Motivo común de los recortes inferiores de las fotos del zip. */
+const MOTIVO_FECHA = "marca de fecha de la cámara en la franja inferior (100 px)";
 
 /** Nombre de la variable de entorno con la carpeta de recursos del cliente (fuera del repo). */
 export const VARIABLE_RECURSOS = "RECURSOS_LUXXOR";
@@ -47,24 +52,24 @@ export const fotos = Object.freeze([
   { origen: "15.jpeg", destino: "vulnerabilidad-medicion-fisura.jpg", nivel: "A", publicar: true },
   { origen: "13.jpeg", destino: "metodologia-levantamiento.jpg", nivel: "B", publicar: true },
   { origen: "16.jpeg", destino: "ensayos-inspeccion-columna.jpg", nivel: "A", publicar: true },
-  { origen: "6.jpeg", destino: "obra-cimentacion.jpg", nivel: "A", publicar: true, recorteInferior: 100 },
+  { origen: "6.jpeg", destino: "obra-cimentacion.jpg", nivel: "A", publicar: true, recorteInferior: 100, motivoRecorte: MOTIVO_FECHA },
   { origen: "3.jpeg", destino: "obra-estructura-metalica.jpg", nivel: "A", publicar: true },
   { origen: "4.jpeg", destino: "obra-edificio-andamio.jpg", nivel: "A", publicar: true },
-  { origen: "5.jpeg", destino: "obra-ladera.jpg", nivel: "A", publicar: true, recorteInferior: 100 },
+  { origen: "5.jpeg", destino: "obra-ladera.jpg", nivel: "A", publicar: true, recorte: { izquierda: 0, arriba: 230, ancho: 1200, alto: 1270 }, motivoRecorte: `${MOTIVO_FECHA}; arriba, 230 px que dejan fuera paneles con el nombre de una marca de terceros (legibles a tamaño real)` },
   { origen: "2.jpeg", destino: "obra-portico-terraza.jpg", nivel: "B", publicar: true },
-  { origen: "7.jpeg", destino: "obra-cimentacion-2.jpg", nivel: "B", publicar: true, recorteInferior: 100 },
+  { origen: "7.jpeg", destino: "obra-cimentacion-2.jpg", nivel: "B", publicar: true, recorte: { izquierda: 0, arriba: 130, ancho: 1600, alto: 970 }, motivoRecorte: `${MOTIVO_FECHA}; arriba, 130 px que dejan fuera la franja con el nombre de una marca de terceros` },
   { origen: "1.jpeg", destino: "complementario-render-fachada.jpg", nivel: "B", publicar: true },
   { origen: "23.jpeg", destino: "complementario-mobiliario.jpg", nivel: "B", publicar: true },
   // Nivel C. 21: se deja fuera de cuadro el cuadro (pintura) de la izquierda y el tablero eléctrico.
-  { origen: "21.jpeg", destino: "acabados-mueble-iluminado.jpg", nivel: "C", publicar: true, recorte: { izquierda: 400, arriba: 0, ancho: 880, alto: 960 } },
+  { origen: "21.jpeg", destino: "acabados-mueble-iluminado.jpg", nivel: "C", publicar: true, recorte: { izquierda: 400, arriba: 0, ancho: 880, alto: 960 }, motivoRecorte: "deja fuera un cuadro (pintura) a la izquierda y el tablero eléctrico" },
   // Nivel C. 24: se deja fuera de cuadro la cama con herramientas y ropa (esquina inferior derecha).
-  { origen: "24.jpeg", destino: "acabados-panel-iluminado.jpg", nivel: "C", publicar: true, recorte: { izquierda: 0, arriba: 0, ancho: 960, alto: 680 } },
+  { origen: "24.jpeg", destino: "acabados-panel-iluminado.jpg", nivel: "C", publicar: true, recorte: { izquierda: 0, arriba: 0, ancho: 960, alto: 680 }, motivoRecorte: "deja fuera una cama con herramientas y ropa (esquina inferior derecha)" },
   // 18 y 19 llevan el letrero de un cliente (nombre sin autorización). Con funciones.nombresClientes = false
   // no se procesan ni se importan, para que no queden servibles en el build. Al autorizarse:
   // publicar: true y volver a añadirlas en contenido/fotos.ts y landing.ts.
   { origen: "18.jpeg", destino: "complementario-local-comercial.jpg", nivel: "B", publicar: false, requiereNombresClientes: true },
   // 19: recorte provisional que deja fuera los reflejos del vidrio (franja superior); revisarlo al autorizarla.
-  { origen: "19.jpeg", destino: "complementario-local-interior.jpg", nivel: "B", publicar: false, requiereNombresClientes: true, recorte: { izquierda: 0, arriba: 470, ancho: 960, alto: 810 } },
+  { origen: "19.jpeg", destino: "complementario-local-interior.jpg", nivel: "B", publicar: false, requiereNombresClientes: true, recorte: { izquierda: 0, arriba: 470, ancho: 960, alto: 810 }, motivoRecorte: "deja fuera los reflejos del vidrio (franja superior); provisional hasta autorizar la foto" },
   // 12: estación total poco nítida (nivel C, «solo si hace falta»). No tiene lugar en el diseño.
   { origen: "12.jpeg", destino: "levantamiento-estacion-total.jpg", nivel: "C", publicar: false },
 ]);
@@ -73,11 +78,14 @@ export const fotos = Object.freeze([
  * Las 9 fotos del portafolio PDF (Figma 07 · Recursos, «pdf-*»). Se buscan en el PDF por sus
  * dimensiones; si el PDF cambia y ya no hay exactamente una imagen de ese tamaño, el script falla.
  */
+/** Las fotos de casos del PDF traen el borde difuminado (viñeta) del diseño: se recorta para que no salga como franja. */
+const MOTIVO_BORDES_PDF = "bordes difuminados (viñeta) del diseño del PDF, medidos por luminancia: ≈12 px arriba y abajo y ≈4–24 px a los lados";
+
 export const PDF_FOTOS = "pdf-corregidos/luxxor-portafolio-2026.pdf";
 export const fotosPdf = Object.freeze([
-  { ancho: 460, alto: 278, destino: "caso-vivienda-construida.jpg", nivel: "B", publicar: true }, // pdf-arroyo-hondo-construida
-  { ancho: 432, alto: 244, destino: "caso-vivienda-modelo.jpg", nivel: "B", publicar: true }, // pdf-arroyo-hondo-modelo
-  { ancho: 456, alto: 256, destino: "caso-vivienda-render.jpg", nivel: "B", publicar: true }, // pdf-arroyo-hondo-render
+  { ancho: 460, alto: 278, destino: "caso-vivienda-construida.jpg", nivel: "B", publicar: true, recorte: { izquierda: 4, arriba: 12, ancho: 444, alto: 254 }, motivoRecorte: MOTIVO_BORDES_PDF }, // pdf-arroyo-hondo-construida
+  { ancho: 432, alto: 244, destino: "caso-vivienda-modelo.jpg", nivel: "B", publicar: true, recorte: { izquierda: 12, arriba: 12, ancho: 408, alto: 220 }, motivoRecorte: MOTIVO_BORDES_PDF }, // pdf-arroyo-hondo-modelo
+  { ancho: 456, alto: 256, destino: "caso-vivienda-render.jpg", nivel: "B", publicar: true, recorte: { izquierda: 12, arriba: 12, ancho: 420, alto: 232 }, motivoRecorte: MOTIVO_BORDES_PDF }, // pdf-arroyo-hondo-render
   { ancho: 445, alto: 331, destino: "galeria-casa-ladera-terminada.jpg", nivel: "B", publicar: true }, // pdf-casa-ladera-terminada
   { ancho: 1224, alto: 1400, destino: "acabados-cocina.jpg", nivel: "B", publicar: true }, // pdf-cocina-acabados
   { ancho: 461, alto: 260, destino: "obra-cubierta-cerchas.jpg", nivel: "B", publicar: true }, // pdf-coliseo-corinto-montaje

@@ -111,7 +111,7 @@ async function main() {
     for (const foto of fotosPdf.filter((f) => f.publicar)) {
       const { jpeg, objeto } = imagenPorDimensiones(imagenes, foto.ancho, foto.alto);
       const r = await escribirOptimizada(jpeg, foto, path.join(raiz, DESTINO_FOTOS, foto.destino));
-      filas.push({ archivo: foto.destino, origen: `PDF obj ${objeto}`, nivel: foto.nivel, ...r, recorte: "—", peso: kb(r.peso) });
+      filas.push({ archivo: foto.destino, origen: `PDF obj ${objeto}`, nivel: foto.nivel, ...r, recorte: descripcionRecorte(foto), peso: kb(r.peso) });
     }
   }
 

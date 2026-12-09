@@ -16,6 +16,28 @@ export async function exigirSinMetadatos(ruta) {
 }
 
 /**
+ * Región (en píxeles del original ya orientado) que se conserva de una foto, o null si va completa.
+ * `recorte` (región explícita) manda sobre `recorteInferior` (franja que se quita abajo).
+ * Falla si la región se sale de la imagen: un recorte mal medido no debe publicarse en silencio.
+ *
+ * @param {{ width: number; height: number }} meta dimensiones del original
+ * @param {{ recorte?: { izquierda: number; arriba: number; ancho: number; alto: number }; recorteInferior?: number }} foto
+ */
+export function regionDeRecorte(meta, foto) {
+  if (foto.recorte) {
+    const { izquierda, arriba, ancho, alto } = foto.recorte;
+    if (izquierda < 0 || arriba < 0 || ancho <= 0 || alto <= 0 || izquierda + ancho > meta.width || arriba + alto > meta.height) {
+      throw new Error(`El recorte ${ancho}×${alto} desde (${izquierda}, ${arriba}) se sale de la imagen ${meta.width}×${meta.height}.`);
+    }
+    return { left: izquierda, top: arriba, width: ancho, height: alto };
+  }
+  if (foto.recorteInferior) {
+    return { left: 0, top: 0, width: meta.width, height: meta.height - foto.recorteInferior };
+  }
+  return null;
+}
+
+/**
  * Escribe la foto optimizada.
  *
  * Color: si la fuente trae un perfil ICC distinto de sRGB, `toColourspace("srgb")` convierte los píxeles
@@ -33,12 +55,8 @@ export async function escribirOptimizada(entrada, foto, destino) {
   for (let calidad = 80; calidad >= 60; calidad -= 5) {
     // rotate(): aplica la orientación EXIF a los píxeles ANTES de descartar los metadatos.
     let tubo = sharp(entrada).rotate();
-    if (foto.recorte) {
-      const { izquierda, arriba, ancho, alto } = foto.recorte;
-      tubo = tubo.extract({ left: izquierda, top: arriba, width: ancho, height: alto });
-    } else if (foto.recorteInferior) {
-      tubo = tubo.extract({ left: 0, top: 0, width: meta.width, height: meta.height - foto.recorteInferior });
-    }
+    const region = regionDeRecorte(meta, foto);
+    if (region) tubo = tubo.extract(region);
     // Sin .withMetadata()/.keepMetadata()/.keepIccProfile(): no se copia EXIF, XMP, IPTC ni ICC a la salida.
     const info = await tubo
       .resize({ width: LIMITES.ladoMaximo, height: LIMITES.ladoMaximo, fit: "inside", withoutEnlargement: true })

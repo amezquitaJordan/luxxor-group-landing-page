@@ -34,6 +34,20 @@ Las fotos originales y los PDF viven **fuera del repositorio**; solo se versiona
 - Toda foto publicada sale **sin metadatos** (EXIF, GPS, fecha, cámara, XMP, IPTC, perfil ICC): son obras de clientes y la ubicación no debe filtrarse. El script falla si una salida los conserva, y `pruebas/unitarias/recursos.test.ts` lo vuelve a comprobar.
 - La tabla de qué se publica, con sus recortes, está en `scripts/fotos.config.mjs`.
 
+#### Recortes por foto y su motivo
+Cada recorte (`recorte` o `recorteInferior` en `scripts/fotos.config.mjs`) lleva un `motivoRecorte` obligatorio; `pruebas/unitarias/procesar-foto.test.ts` lo exige y comprueba las dimensiones de salida.
+
+| Foto publicada | Recorte | Motivo |
+|---|---|---|
+| `obra-cimentacion.jpg` | −100 px abajo | marca de fecha de la cámara |
+| `obra-cimentacion-2.jpg` | −130 px arriba, −100 px abajo | fecha de la cámara; franja superior con el nombre de una marca de terceros (GLASS REY / PANEL REY) |
+| `obra-ladera.jpg` | −230 px arriba, −100 px abajo | fecha de la cámara; paneles con el nombre de la misma marca, legibles a tamaño real |
+| `acabados-mueble-iluminado.jpg` | región 880×960 | un cuadro (pintura) y el tablero eléctrico |
+| `acabados-panel-iluminado.jpg` | región 960×680 | una cama con herramientas y ropa |
+| `caso-vivienda-construida.jpg`, `caso-vivienda-modelo.jpg`, `caso-vivienda-render.jpg` | ≈12 px arriba y abajo, 4–24 px a los lados | bordes difuminados (viñeta) del diseño del PDF; medidos por luminancia, no a ojo: en modo oscuro se verían como franjas |
+
+Las personas que aparecen en las fotos dieron su autorización (confirmado por Jordan); esa autorización no cubre a terceros, por eso se recortan marcas y se revisan placas de vehículos.
+
 ## Capturas visuales (Playwright)
 Las capturas de referencia que se versionan son **solo las de Linux** (`*-linux.png`), para que coincidan en cualquier máquina y en CI. Las de Windows (`*-win32.png`) son locales y están en `.gitignore`.
 
