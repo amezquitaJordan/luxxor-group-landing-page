@@ -34,7 +34,7 @@ export const efectoSiApagada: Readonly<Record<NombreValidar, string>> = {
   faqCobertura: "La pregunta «¿Trabajan fuera de Cali?» no se publica.",
   matriculasProfesionales: "Sin línea de matrícula profesional bajo cada integrante del equipo.",
   piesDeFotoGaleria: "Fotos de la galería sin pie de foto ni texto de leyenda.",
-  portadaNuevaAprobada: "La miniatura del brochure es la primera página real del PDF, no la portada nueva.",
+  portadaNuevaAprobada: "La tarjeta del brochure no muestra miniatura de la portada (no hay imagen de la primera página del PDF en el repositorio).",
 };
 
 /** Elige entre el dato validado y su versión neutra (que puede ser `null` = omitir). */

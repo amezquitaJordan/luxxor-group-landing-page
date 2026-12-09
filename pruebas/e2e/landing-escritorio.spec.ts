@@ -38,7 +38,6 @@ test.describe("escritorio (Figma 04)", () => {
       ['section[aria-label="Credenciales"] li', "credenciales", 5],
       ["#servicios > div > div:last-child > article", "servicios secundarios", 4],
       ["#metodologia ol > li", "pasos de metodología", 6],
-      ["#obras ul > li", "obras", 4],
       ["#proyectos ul > li", "proyectos", 3],
       ["#complementarios ul > li", "complementarios", 3],
     ];
@@ -47,9 +46,9 @@ test.describe("escritorio (Figma 04)", () => {
       expect(cajas, nombre).toHaveLength(cantidad);
       expect(new Set(cajas.map((c) => c.y)).size, `${nombre}: una sola fila`).toBe(1);
     }
-    // Dos columnas: Dirección técnica | Descargas; FAQ (título | acordeón); Contacto (llamado | datos).
+    // Dos columnas: Equipo | Brochure; FAQ (título | acordeón); Contacto (llamado | datos).
     for (const [izquierda, derecha] of [
-      ["#equipo h2", "#descargas h2"],
+      ["#equipo h2 >> nth=0", "#equipo h2 >> nth=1"],
       ["#preguntas-frecuentes h2", "#preguntas-frecuentes details >> nth=0"],
       ["#contacto h2", "#contacto dl"],
       ["#ensayos h2", "#ensayos ul >> nth=0"],
@@ -82,34 +81,13 @@ test.describe("escritorio (Figma 04)", () => {
     await expect(page.getByText("Buena parte de las edificaciones de Cali", { exact: false })).toBeVisible();
   });
 
-  test("Obras desde lg: sin controles, sin región desplazable y sin parada de Tab", async ({ page }) => {
-    await abrir(page, "/");
-    await expect(page.locator("#obras").getByRole("button")).toHaveCount(0); // ocultos con display: none
-    await expect(page.getByRole("region", { name: "Fotos de obras en ejecución" })).toHaveCount(0);
-    const contenedor = page.locator("#obras ul").locator("xpath=..");
-    await expect(contenedor).not.toHaveAttribute("tabindex");
-    await expect(contenedor).not.toHaveAttribute("role");
-    // Tab recorre la página entera sin detenerse en la lista de obras.
-    const total = await page.evaluate(() => document.querySelectorAll("a[href], button, summary, [tabindex]").length);
-    for (let i = 0; i < total + 5; i++) {
-      await page.keyboard.press("Tab");
-      const dentro = await page.evaluate(() => {
-        const activo = document.activeElement;
-        const obras = document.querySelector("#obras ul")?.parentElement;
-        return !!activo && !!obras && (activo === obras || obras.contains(activo));
-      });
-      expect(dentro, `pulsación ${i + 1}`).toBe(false);
-    }
-  });
-
-  test("a 1440 la foto 13 (Metodología, solo móvil) no se descarga", async ({ page }) => {
-    const pedidas: string[] = [];
-    page.on("request", (r) => {
-      if (r.url().includes("metodologia-levantamiento")) pedidas.push(r.url());
-    });
+  test("a 1440 la foto 13 (Metodología, solo móvil) no se descarga en su sección", async ({ page }) => {
     await abrir(page, "/");
     await recorrer(page);
-    expect(pedidas).toEqual([]);
+    // La galería sí usa esa foto (otro <img>); la de la sección, oculta con display: none, no se pide.
+    const foto = page.locator("#metodologia img");
+    await expect(foto).toBeHidden();
+    expect(await foto.evaluate((img: HTMLImageElement) => img.currentSrc)).toBe("");
   });
 });
 
@@ -183,17 +161,11 @@ test.describe("anchos (Figma 06)", () => {
 });
 
 test.describe("fotos por ancho", () => {
-  test("a 390 la foto de «Cuándo se necesita» no se descarga (la 6 solo se pide para Obras)", async ({ page }, info) => {
+  test("a 390 la foto de «Cuándo se necesita» no se descarga", async ({ page }, info) => {
     test.skip(info.project.name !== "movil-390-claro", "390 claro");
-    const pedidas: string[] = [];
-    page.on("request", (r) => {
-      if (r.url().includes("obra-cimentacion")) pedidas.push(r.url());
-    });
     await abrir(page, "/");
     await recorrer(page);
-    // Una sola variante: la de Obras (280 px → w=640). La imagen de «Cuándo» (display: none) no se pide.
-    expect(pedidas).toHaveLength(1);
-    expect(pedidas[0]).toMatch(/[?&]w=640\b/);
+    // La imagen de «Cuándo» (display: none) no se pide: sin URL elegida.
     const cuando = page.locator("#cuando-se-necesita img");
     await expect(cuando).toBeHidden();
     expect(await cuando.evaluate((img: HTMLImageElement) => img.currentSrc)).toBe("");

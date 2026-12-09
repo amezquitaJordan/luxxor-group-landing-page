@@ -37,6 +37,8 @@ export interface Credencial {
 export interface Pregunta {
   pregunta: string;
   respuesta: string;
+  /** Bandera de config/validar.ts: con ella apagada la pregunta no se publica. */
+  requiere?: "faqCobertura";
 }
 
 export interface ContenidoLanding {
@@ -97,16 +99,46 @@ export interface ContenidoLanding {
     lista: readonly { referencia: string; titulo: string; descripcion: string }[];
     entregables: { titulo: string; items: readonly string[] };
   };
-  obras: {
+  casos: {
     titulo: string;
-    bajada: TextoResponsivo;
-    obras: readonly { foto: IdFoto; pie: string }[];
-    controles: { anterior: string; siguiente: string };
+    bajada: string;
+    casos: readonly {
+      etiqueta: string;
+      titulo: string;
+      parrafos: readonly string[];
+      fotoPrincipal: IdFoto;
+      fotosSecundarias: readonly IdFoto[];
+      /** `requiere`: bandera de config/validar.ts; con ella apagada el dato no se publica. */
+      datos: readonly { cifra: string; descripcion: string; requiere?: "fotoCubiertaCurva" }[];
+    }[];
   };
+  despuesDeUnSismo: {
+    titulo: string;
+    bajada: string;
+    /** `detalle` solo se publica con validar.peritajeAlcancePasos. */
+    pasos: readonly { titulo: string; detalle: string }[];
+    cierre: string;
+    boton: string;
+  };
+  comoTrabajamos: {
+    titulo: string;
+    bajada: string;
+    pasos: readonly { titulo: string; descripcion: string }[];
+    agendar: string;
+    verPreguntas: string;
+  };
+  brochure: { titulo: string; descripcion: string; direccion: string; ver: string; descargar: string };
   proyectos: {
     titulo: string;
     bajada: string;
-    fichas: readonly { tipologia: string; titulo: string | TextoCliente; dato: PropsDato }[];
+    fichas: readonly {
+      tipologia: string;
+      titulo: string | TextoCliente;
+      dato: PropsDato;
+      /** Con la bandera apagada se publica `datoNeutro` en lugar de `dato`. */
+      requiere?: "fotoCubiertaCurva";
+      datoNeutro?: PropsDato;
+    }[];
   };
   complementarios: {
     titulo: string;
@@ -311,22 +343,87 @@ export const landing = {
     },
   },
 
-  obras: {
-    titulo: "Obras en ejecución", // 16:442
-    bajada: {
-      movil:
-        "El ingeniero que diseña el reforzamiento supervisa su construcción. Nuestro equipo ejecuta la obra civil y la estructura metálica.", // 16:443 · PDF p.8
-      escritorio:
-        "El ingeniero que diseña el reforzamiento supervisa su construcción. Nuestro equipo ejecuta la obra civil y la estructura metálica, con presupuesto por APU y cronograma por escrito.", // 19:373 · PDF p.8
-    },
-    // 16:445–16:456 (fotos 6, 3, 4 y 5)
-    obras: [
-      { foto: "obraCimentacion", pie: "Cimentación: formaleta y acero de refuerzo" },
-      { foto: "obraEstructuraMetalica", pie: "Estructura metálica de cubierta" },
-      { foto: "obraEdificioAndamio", pie: "Intervención de edificio en altura" },
-      { foto: "obraLadera", pie: "Vivienda en ladera en construcción" },
+  // Casos de estudio · Figma 89:77 (escritorio). Sin pies de foto.
+  casos: {
+    titulo: "Casos reales: del estudio a la obra terminada", // 89:79
+    bajada: "Tres proyectos contados de principio a fin: qué pidió el cliente, qué hicimos y cómo quedó.", // 89:80
+    casos: [
+      {
+        etiqueta: "Caso 1 · Vivienda campestre · Arroyo Hondo", // 89:89
+        titulo: "Del render aprobado a la casa construida", // 89:90
+        parrafos: [
+          "El cliente llegó con una idea de casa campestre en las Colinas de Arroyo Hondo. Hicimos el render para aprobar el diseño, la ingeniería estructural y luego la construcción.", // 89:91
+          "Un mismo equipo del render a la estructura y a la obra: el diseño que el cliente aprobó es el que se construyó.", // 89:92
+        ],
+        fotoPrincipal: "casoViviendaConstruida",
+        fotosSecundarias: ["casoViviendaRender", "casoViviendaModelo"],
+        datos: [], // año, área y plazo: validar.arroyoHondoDatos (no están en Figma)
+      },
+      {
+        etiqueta: "Caso 2 · Estructuras metálicas · Cauca", // 89:96
+        titulo: "Cubiertas para coliseos: del modelo al montaje", // 89:97
+        parrafos: [
+          "Diseñamos y construimos cubiertas metálicas de gran luz para escenarios deportivos en el Cauca, entre ellas el Coliseo de Corinto.", // 89:98
+          "Calculamos la estructura, fabricamos las cerchas y acompañamos el montaje en sitio.", // 89:99
+        ],
+        // La foto de la cubierta curva (89:106) está por validar: validar.fotoCubiertaCurva.
+        fotoPrincipal: "obraCubiertaCurva",
+        fotosSecundarias: ["obraCubiertaCerchas", "obraEstructuraMetalica"], // 89:108, 89:109
+        datos: [
+          { cifra: "20 t", descripcion: "Cubierta curva · Coliseo Buenos Aires, Cauca", requiere: "fotoCubiertaCurva" }, // 89:101
+          { cifra: "Corinto", descripcion: "Diseño y construcción del coliseo" }, // 89:102
+        ],
+      },
+      {
+        etiqueta: "Caso 3 · Peritaje técnico · Cali, Palmira y Armenia", // 89:115
+        titulo: "Peritajes después del sismo del 10 de agosto de 2026", // 89:116
+        parrafos: [
+          "Desde el sismo hemos acompañado edificios y conjuntos residenciales, locales comerciales y bodegas en Cali, Palmira y Armenia.", // 89:117
+          "Inspeccionamos, emitimos un dictamen técnico con presupuesto y lo dejamos listo para la reclamación ante la aseguradora o para la reparación.", // 89:118
+        ],
+        fotoPrincipal: "vulnerabilidad",
+        fotosSecundarias: [],
+        datos: [{ cifra: "3", descripcion: "Ciudades atendidas desde el sismo" }], // 89:120
+      },
     ],
-    controles: { anterior: "Anterior", siguiente: "Siguiente" }, // 16:459, 16:461 (botones en la Sesión 4b)
+  },
+
+  // Después de un sismo · Figma 89:345.
+  despuesDeUnSismo: {
+    titulo: "¿Su edificación sufrió daños en el sismo del 10 de agosto de 2026?", // 89:347
+    bajada: "Desde el sismo hemos acompañado edificios y conjuntos residenciales, locales comerciales y bodegas en Cali, Palmira y Armenia.", // 89:348
+    pasos: [
+      { titulo: "Inspección", detalle: "Visitamos la edificación y registramos fisuras, deformaciones y elementos afectados." }, // 89:352–353
+      { titulo: "Dictamen", detalle: "Emitimos un concepto técnico sobre el daño y la seguridad de la estructura." }, // 89:356–357
+      { titulo: "Presupuesto", detalle: "Cuantificamos la reparación o el reforzamiento necesario." }, // 89:360–361
+      { titulo: "Reclamación", detalle: "Le entregamos el soporte técnico para presentar la reclamación ante la aseguradora." }, // 89:364–365
+      { titulo: "Reparación", detalle: "Ejecutamos la intervención con el mismo equipo que hizo el estudio." }, // 89:368–369
+    ],
+    cierre: "Antes de reparar, haga un estudio: resanar las fisuras sin revisar la estructura puede ocultar un daño que sigue ahí.", // 89:371
+    boton: "Solicitar un peritaje por WhatsApp", // I89:373;10:65
+  },
+
+  // Cómo trabajamos · Figma 89:427.
+  comoTrabajamos: {
+    titulo: "Cómo trabajamos con usted", // 89:429
+    bajada: "Le respondemos con una propuesta técnica clara y sin compromiso.", // 89:430
+    pasos: [
+      { titulo: "Visita técnica", descripcion: "Conocemos la edificación y lo que usted necesita." }, // 89:434–435
+      { titulo: "Propuesta", descripcion: "Alcance, ensayos, entregables, plazo y valor, por escrito." }, // 89:438–439
+      { titulo: "Estudio y diseño", descripcion: "Ensayos, modelación y diseño de la solución." }, // 89:442–443
+      { titulo: "Entrega", descripcion: "Memorias, planos y acompañamiento en la obra." }, // 89:446–447
+    ],
+    agendar: "Agendar una visita técnica", // I89:449;10:65
+    verPreguntas: "Ver preguntas frecuentes", // I89:450;10:45
+  },
+
+  // Brochure · Figma 89:408. El peso del PDF se calcula del archivo (lib/archivos.ts).
+  brochure: {
+    titulo: "Brochure de Luxxor", // 89:409
+    descripcion: "Servicios, casos, ensayos y equipo en un solo documento, para compartirlo con su junta, socios o administrador.", // 89:414
+    direccion: "luxxor.com.co/brochure", // 89:416
+    ver: "Ver brochure", // I89:418;10:33
+    descargar: "Descargar PDF ({peso})", // I89:419;10:39
   },
 
   proyectos: {
@@ -350,6 +447,9 @@ export const landing = {
         tipologia: "Estructura metálica",
         titulo: "Coliseo Buenos Aires, Cauca",
         dato: { cifra: "20 t", descripcion: "Cubierta curva, del modelo al montaje" },
+        // La cifra de 20 t atribuye la cubierta curva (validar.fotoCubiertaCurva): sin validar, solo el nombre.
+        requiere: "fotoCubiertaCurva",
+        datoNeutro: { cifra: "Cubierta curva", descripcion: "Del modelo al montaje" },
       },
     ],
   },
@@ -397,13 +497,14 @@ export const landing = {
   },
 
   equipo: {
-    titulo: "Dirección técnica", // 17:271 · PDF p.2
+    titulo: "Quiénes responden por su proyecto", // 89:395
     personas: [
       {
         nombre: "Ing. Hugo Alberto Bohórquez", // 17:273
         rol: "Ingeniero especialista en estructuras · diseño, evaluación sísmica y reforzamiento", // 17:274
       },
-      { nombre: "Arq. Emilio Ricaute", rol: "Arquitecto · diseño arquitectónico y coordinación con la ingeniería" }, // 17:276, 17:277
+      { nombre: "Arq. Emilio Ricaute", rol: "Arquitecto · diseño arquitectónico y coordinación con la ingeniería" }, // 89:401–402
+      { nombre: "Yasser Niño Garrido", rol: "Director de Operaciones · su contacto para visitas, propuestas y seguimiento de obra" }, // 89:405–406
     ],
   },
 
@@ -444,9 +545,16 @@ export const landing = {
       },
       {
         pregunta: "¿Trabajan fuera de Cali?", // 20:367 (Figma 04; en todos los anchos)
+        requiere: "faqCobertura",
         // VALIDAR CON EL DUEÑO: borrador a partir del PDF p.2 (cobertura) y p.9 (peritajes post-sismo).
         respuesta:
           "Sí. Trabajamos en el Valle del Cauca, el Cauca y Nariño, y desde el sismo del 10 de agosto de 2026 hemos hecho peritajes en Cali, Palmira y Armenia.",
+      },
+      {
+        pregunta: "¿Cuánto cuesta un estudio?",
+        // VALIDAR CON EL DUEÑO: texto neutro, sin cifras; solo repite lo que dice «Cómo trabajamos» (Figma 89:439).
+        respuesta:
+          "Depende de la edificación y del alcance del estudio. Después de la visita técnica le enviamos una propuesta por escrito, con alcance, ensayos, entregables, plazo y valor, sin compromiso.",
       },
     ],
     introAsistente: "¿No encuentra su respuesta? El asistente responde preguntas sobre nuestros servicios.", // 20:340 (con el asistente, S7)
@@ -473,16 +581,17 @@ export const landing = {
 export const idsSecciones = {
   hero: "inicio",
   servicios: "servicios",
+  casos: "casos-de-estudio",
   cuandoSeNecesita: "cuando-se-necesita",
   autodiagnostico: "autodiagnostico",
   metodologia: "metodologia",
   ensayos: "ensayos",
   galeria: "galeria",
-  obras: "obras",
   proyectos: "proyectos",
+  despuesDeUnSismo: "despues-de-un-sismo",
   complementarios: "complementarios",
   equipo: "equipo",
-  descargas: "descargas",
+  comoTrabajamos: "como-trabajamos",
   preguntas: "preguntas-frecuentes",
   contacto: "contacto",
 } as const;

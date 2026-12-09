@@ -2,7 +2,8 @@ import { Plus } from "lucide-react";
 import { Boton } from "@/componentes/ui/Boton";
 import { Seccion, TituloSeccion } from "@/componentes/ui/Seccion";
 import { funciones } from "@/config/sitio";
-import { idsSecciones, landing } from "@/contenido/landing";
+import { validar } from "@/config/validar";
+import { idsSecciones, landing, type Pregunta } from "@/contenido/landing";
 
 /**
  * Preguntas frecuentes (Figma 17:293 móvil, 20:336 escritorio): <details> nativos, la primera abierta.
@@ -11,7 +12,9 @@ import { idsSecciones, landing } from "@/contenido/landing";
  * en móvil, debajo de las preguntas; en escritorio, en la columna izquierda.
  */
 export function PreguntasFrecuentes() {
-  const { titulo, items, introAsistente, asistente } = landing.preguntas;
+  const { titulo, items: todas, introAsistente, asistente } = landing.preguntas;
+  // Las preguntas con una bandera de config/validar.ts apagada no se publican.
+  const items = (todas as readonly Pregunta[]).filter((item) => !item.requiere || validar[item.requiere]);
   return (
     <Seccion
       id={idsSecciones.preguntas}

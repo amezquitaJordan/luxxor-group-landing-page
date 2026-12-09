@@ -11,24 +11,21 @@ const SECCIONES: { nombre: string; selector: string }[] = [
   { nombre: "hero", selector: "#inicio" },
   { nombre: "credenciales", selector: 'section[aria-label="Credenciales"]' },
   { nombre: "servicios", selector: "#servicios" },
+  { nombre: "casos-de-estudio", selector: "#casos-de-estudio" },
   { nombre: "cuando-se-necesita", selector: "#cuando-se-necesita" },
   { nombre: "metodologia", selector: "#metodologia" },
   { nombre: "ensayos", selector: "#ensayos" },
-  { nombre: "obras", selector: "#obras" },
   { nombre: "proyectos", selector: "#proyectos" },
+  { nombre: "despues-de-un-sismo", selector: "#despues-de-un-sismo" },
   { nombre: "complementarios", selector: "#complementarios" },
   { nombre: "equipo", selector: "#equipo" },
-  { nombre: "descargas", selector: "#descargas" },
+  { nombre: "como-trabajamos", selector: "#como-trabajamos" },
   { nombre: "preguntas-frecuentes", selector: "#preguntas-frecuentes" },
   { nombre: "contacto", selector: "#contacto" },
   { nombre: "pie", selector: "body > footer, footer[data-theme]" },
 ];
 
-/** En escritorio, Dirección técnica y Descargas van en una banda: se captura la banda entera. */
-const SECCIONES_ESCRITORIO = [
-  ...SECCIONES.filter((s) => s.nombre !== "equipo" && s.nombre !== "descargas"),
-  { nombre: "equipo-y-descargas", selector: "main > div:has(> div > #equipo)" },
-];
+const SECCIONES_ESCRITORIO = SECCIONES;
 
 const OCULTAR_FIJOS = "header { visibility: hidden !important; } [data-boton-flotante] { display: none !important; }";
 

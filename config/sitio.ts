@@ -47,6 +47,7 @@ export type Funciones = typeof funciones;
 export const mensajesWhatsApp = {
   general: "Hola, quiero información sobre los servicios de Luxxor Group.",
   agendarVisita: "Hola, quiero agendar una visita técnica para evaluar mi edificación.",
+  peritaje: "Hola, quiero solicitar un peritaje de mi edificación después del sismo.",
 } as const;
 
 /** Enlace a WhatsApp con mensaje prellenado opcional. */

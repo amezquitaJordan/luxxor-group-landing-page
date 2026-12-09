@@ -1,18 +1,22 @@
 import { expect, test } from "@playwright/test";
+import { galeria } from "../../contenido/galeria";
 import { abrir, esMovil, esperarFlotanteOculto, esperarFlotanteVisible } from "./utilidades";
 
-/** Orden de Figma 03 (15:2). Credenciales no lleva id; Descargas está encendida. */
+/** Orden de Figma 03 (15:2). Credenciales no lleva id. Equipo y brochure sustituye a Dirección técnica y Descargas; Obras en ejecución se retiró (la galería la reemplaza). */
 const SECCIONES = [
   "inicio",
   "servicios",
+  "casos-de-estudio",
   "cuando-se-necesita",
+  "autodiagnostico",
   "metodologia",
   "ensayos",
-  "obras",
+  "galeria",
   "proyectos",
+  "despues-de-un-sismo",
   "complementarios",
   "equipo",
-  "descargas",
+  "como-trabajamos",
   "preguntas-frecuentes",
   "contacto",
 ];
@@ -86,12 +90,12 @@ test.describe("contenido apagado y datos", () => {
     for (const href of whatsapp) expect(new URL(href).pathname).toBe("/573170303333");
   });
 
-  test("los PDF de Descargas y del hero responden 200 con application/pdf", async ({ page, request }) => {
+  test("los PDF de Equipo y brochure y del hero responden 200 con application/pdf", async ({ page, request }) => {
     await abrir(page, "/");
     const enlaces = [
       page.getByRole("link", { name: /^Descargar portafolio \(PDF, \d+,\d MB\)$/ }),
-      page.locator("#descargas").getByRole("link", { name: /Portafolio de ingeniería 2026/ }),
-      page.locator("#descargas").getByRole("link", { name: /Tarjeta de presentación/ }),
+      page.locator("#equipo").getByRole("link", { name: /^Descargar PDF \(\d+,\d MB\)$/ }),
+      page.locator("#equipo").getByRole("link", { name: /Tarjeta de presentación/ }),
     ];
     for (const enlace of enlaces) {
       const href = (await enlace.getAttribute("href"))!;
@@ -105,9 +109,10 @@ test.describe("contenido apagado y datos", () => {
   test("las fotos se sirven optimizadas (AVIF o WebP) y con texto alternativo", async ({ page }) => {
     await abrir(page, "/");
     const fotos = page.locator("main img");
-    // 9 fotos publicadas (la 18 no se procesa con los clientes apagados) y 10 <img>: la 6 está en Obras y,
-    // desde la S5, en «Cuándo se necesita» (oculta en móvil).
-    await expect(fotos).toHaveCount(10);
+    // 12 <img> fuera de la galería: Servicios 1, Casos de estudio 6 (3 + 2 + 1; sin la cubierta curva, que está
+    // por validar), Cuándo se necesita 1 (oculta en móvil), Metodología 1, Ensayos 1 y Complementarios 2; más las
+    // de la galería, que salen de contenido/galeria.ts. (Obras en ejecución se retiró: 4 menos.)
+    await expect(fotos).toHaveCount(12 + galeria.length);
     for (const foto of await fotos.all()) {
       expect((await foto.getAttribute("alt"))?.length).toBeGreaterThan(10);
       expect(await foto.getAttribute("src")).toMatch(/^\/_next\/image\?url=%2F_next%2Fstatic%2Fmedia%2F/);
@@ -156,20 +161,15 @@ test.describe("responsive (móvil)", () => {
     expect(pequenos).toEqual([]);
   });
 
-  test("la fila de obras se desplaza en horizontal y es enfocable", async ({ page }) => {
-    await abrir(page, "/");
-    const region = page.getByRole("region", { name: "Fotos de obras en ejecución" });
-    await expect(region).toHaveAttribute("tabindex", "0");
-    const { ancho, visible } = await region.evaluate((e) => ({ ancho: e.scrollWidth, visible: e.clientWidth }));
-    expect(ancho).toBeGreaterThan(visible);
-  });
 });
 
 test("preguntas frecuentes: la primera abierta y se abren con el teclado", async ({ page }) => {
   await abrir(page, "/");
   const preguntas = page.locator("#preguntas-frecuentes details");
-  await expect(preguntas).toHaveCount(5); // la quinta (Figma 04) va en todos los anchos
-  await expect(preguntas.last().locator("summary")).toHaveText("¿Trabajan fuera de Cali?");
+  // Seis en contenido; «¿Trabajan fuera de Cali?» queda oculta con validar.faqCobertura apagada.
+  await expect(preguntas).toHaveCount(5);
+  await expect(preguntas.last().locator("summary")).toHaveText("¿Cuánto cuesta un estudio?");
+  await expect(page.getByText("¿Trabajan fuera de Cali?")).toHaveCount(0);
   await expect(preguntas.first()).toHaveAttribute("open", "");
   const segunda = preguntas.nth(1);
   await segunda.locator("summary").focus();
@@ -195,7 +195,7 @@ test("el lienzo reserva su caja y describe el dibujo", async ({ page }, info) =>
     await page.setViewportSize({ width: Number(ancho), height: 844 });
     await abrir(page, "/");
     const lienzo = page.locator("[data-lienzo]");
-    await expect(lienzo.getByRole("img")).toHaveAccessibleName(/Pórtico de cinco pisos/);
+    await expect(lienzo.getByRole("img")).toHaveAccessibleName(/Pórtico de ocho pisos/);
     const caja = (await lienzo.boundingBox())!;
     expect(caja.height, `alto del lienzo a ${ancho} px`).toBeCloseTo(alto, 0);
   }
@@ -209,36 +209,6 @@ test("el lienzo de escritorio y el compacto reservan su caja", async ({ page }, 
     const caja = (await page.locator("[data-lienzo]").boundingBox())!;
     expect(Math.abs(caja.height - lienzo), `alto del lienzo a ${ancho}×${alto}: ${caja.height}`).toBeLessThanOrEqual(1);
   }
-});
-
-test.describe("carrusel de obras", () => {
-  test("Anterior/Siguiente desplazan una foto y se marcan en los extremos", async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 });
-    await abrir(page, "/");
-    const region = page.getByRole("region", { name: "Fotos de obras en ejecución" });
-    const anterior = page.locator("#obras").getByRole("button", { name: "Anterior" });
-    const siguiente = page.locator("#obras").getByRole("button", { name: "Siguiente" });
-    await region.scrollIntoViewIfNeeded();
-    await expect(anterior).toHaveAttribute("aria-disabled", "true");
-    await expect(siguiente).toHaveAttribute("aria-disabled", "false");
-    for (const control of [anterior, siguiente]) {
-      const caja = (await control.boundingBox())!;
-      expect(caja.height).toBeGreaterThanOrEqual(44);
-    }
-
-    await siguiente.click();
-    await expect.poll(() => region.evaluate((e) => e.scrollLeft)).toBeCloseTo(292, -1);
-    await expect(anterior).toHaveAttribute("aria-disabled", "false");
-
-    // Hasta el final: con aria-disabled="true" el botón ya no se pulsa (Playwright lo trata como deshabilitado).
-    for (let i = 0; i < 5 && (await siguiente.getAttribute("aria-disabled")) === "false"; i++) {
-      await siguiente.click();
-      await page.waitForTimeout(400);
-    }
-    await expect(siguiente).toHaveAttribute("aria-disabled", "true");
-    await anterior.click();
-    await expect(siguiente).toHaveAttribute("aria-disabled", "false");
-  });
 });
 
 test.describe("botón flotante", () => {

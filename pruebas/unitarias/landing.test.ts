@@ -38,11 +38,11 @@ describe("contenido de la landing", () => {
     expect(landing.servicios.principal.accion.href).toBe(`#${idsSecciones.metodologia}`);
   });
 
-  it("seis pasos de metodología, nueve ensayos y cinco preguntas (Figma 03 y 04)", () => {
+  it("seis pasos de metodología, nueve ensayos y seis preguntas (Figma 03 y 04 + «¿Cuánto cuesta un estudio?»)", () => {
     expect(landing.metodologia.pasos).toHaveLength(6);
     expect(landing.ensayos.lista).toHaveLength(9);
-    expect(landing.preguntas.items).toHaveLength(5);
-    expect(landing.preguntas.items[4]?.respuesta).toContain("desde el sismo del 10 de agosto de 2026");
+    expect(landing.preguntas.items).toHaveLength(6);
+    expect(landing.preguntas.items.find((i) => i.pregunta === "¿Trabajan fuera de Cali?")?.respuesta).toContain("desde el sismo del 10 de agosto de 2026");
     expect(landing.ensayos.lista.every((e) => e.descripcion.length > 0)).toBe(true);
   });
 
@@ -85,7 +85,7 @@ describe("contenido de escritorio (Sesión 5)", () => {
   });
 
   it("los textos responsivos tienen versión móvil y de escritorio distintas", () => {
-    for (const texto of [landing.hero.bajada, landing.metodologia.bajada, landing.obras.bajada]) {
+    for (const texto of [landing.hero.bajada, landing.metodologia.bajada]) {
       expect(esResponsivo(texto)).toBe(true);
       if (esResponsivo(texto)) expect(texto.movil).not.toBe(texto.escritorio);
     }
