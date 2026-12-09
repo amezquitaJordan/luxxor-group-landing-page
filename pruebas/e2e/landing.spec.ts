@@ -109,10 +109,10 @@ test.describe("contenido apagado y datos", () => {
   test("las fotos se sirven optimizadas (AVIF o WebP) y con texto alternativo", async ({ page }) => {
     await abrir(page, "/");
     const fotos = page.locator("main img");
-    // 12 <img> fuera de la galería: Servicios 1, Casos de estudio 6 (3 + 2 + 1; sin la cubierta curva, que está
-    // por validar), Cuándo se necesita 1 (oculta en móvil), Metodología 1, Ensayos 1 y Complementarios 2; más las
+    // 13 <img> fuera de la galería: Servicios 1, Casos de estudio 6 (3 + 2 + 1; sin la cubierta curva, que está
+    // por validar), Cuándo se necesita 1 (oculta en móvil), Metodología 1, Ensayos 1 y Complementarios 3; más las
     // de la galería, que salen de contenido/galeria.ts. (Obras en ejecución se retiró: 4 menos.)
-    await expect(fotos).toHaveCount(12 + galeria.length);
+    await expect(fotos).toHaveCount(13 + galeria.length);
     for (const foto of await fotos.all()) {
       expect((await foto.getAttribute("alt"))?.length).toBeGreaterThan(10);
       expect(await foto.getAttribute("src")).toMatch(/^\/_next\/image\?url=%2F_next%2Fstatic%2Fmedia%2F/);
@@ -287,19 +287,21 @@ test("oculto, el botón flotante no es una parada de Tab", async ({ page }) => {
   }
 });
 
-test("Complementarios: la tarjeta sin foto aprobada muestra el dibujo de plano (sin hueco) y no publica fotos excluidas", async ({ page }, info) => {
+test("Complementarios: «Espacios comerciales» lleva la foto 18, del mismo tamaño que las otras, sin hueco ni CLS", async ({ page }, info) => {
   await abrir(page, "/");
+  const fotos = page.locator("#complementarios li img");
+  await expect(fotos).toHaveCount(3);
   const fila = page.locator("#complementarios li", { hasText: "Espacios comerciales" });
-  // Regla: ninguna foto con letrero de cliente (12, 18, 19): la tarjeta no tiene <img>.
-  await expect(fila.locator("img")).toHaveCount(0);
-  const dibujo = fila.locator("svg[aria-hidden='true']");
-  await expect(dibujo).toBeVisible(); // en móvil antes era un <span> vacío: el hueco del defecto
-  const caja = (await dibujo.boundingBox())!;
-  expect(caja.width / caja.height).toBeCloseTo(411 / 300, 1);
-  if (esMovil(info)) expect(Math.round(caja.width)).toBe(112); // misma columna que las fotos de las otras filas
-  const cajas = await page
-    .locator("#complementarios h3")
-    .evaluateAll((h) => h.map((e) => ({ x: Math.round(e.getBoundingClientRect().left), y: Math.round(e.getBoundingClientRect().top) })));
-  // Móvil: los tres títulos alineados en x; escritorio: en una sola fila.
-  expect(new Set(cajas.map((c) => (esMovil(info) ? c.x : c.y))).size).toBe(1);
+  const foto = fila.locator("img");
+  await expect(foto).toHaveCount(1);
+  await foto.scrollIntoViewIfNeeded();
+  await expect.poll(() => foto.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true);
+  await expect(foto).toHaveAttribute("alt", /local comercial/i);
+  await expect(page.locator("#complementarios svg")).toHaveCount(0); // ya no hay dibujo de plano
+  const cajas = await fotos.evaluateAll((imgs) => imgs.map((i) => { const r = i.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; }));
+  expect(new Set(cajas.map((c) => `${c.w}x${c.h}`)).size).toBe(1); // las tres, del mismo tamaño
+  if (esMovil(info)) expect(cajas[0]).toEqual({ w: 112, h: 112 });
+  else expect(cajas[0].w / cajas[0].h).toBeCloseTo(411 / 300, 1);
+  const h3 = await page.locator("#complementarios h3").evaluateAll((h) => h.map((e) => ({ x: Math.round(e.getBoundingClientRect().left), y: Math.round(e.getBoundingClientRect().top) })));
+  expect(new Set(h3.map((c) => (esMovil(info) ? c.x : c.y))).size).toBe(1);
 });

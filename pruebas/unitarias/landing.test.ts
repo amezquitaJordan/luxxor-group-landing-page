@@ -70,9 +70,10 @@ describe("interruptor de nombres de clientes", () => {
     expect(resolverTexto({ conNombre: "A", sinNombre: "B" }, true)).toBe("A");
   });
 
-  it("«Espacios comerciales» se pinta sin foto", () => {
+  it("«Espacios comerciales» usa la foto 18 (letrero de Super Farma, autorizada) con o sin nombres de clientes", () => {
     const fila = landing.complementarios.items.find((item) => item.titulo === "Espacios comerciales")!;
-    expect(resolverFoto(fila.foto, false)).toBeNull();
+    expect(resolverFoto(fila.foto, false)).toBe("localComercial");
+    expect(resolverFoto(fila.foto, true)).toBe("localComercial");
   });
 });
 
