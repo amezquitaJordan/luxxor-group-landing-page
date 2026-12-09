@@ -7,9 +7,10 @@ import { fotos } from "@/contenido/fotos";
 import { idsSecciones, landing, resolverFoto, resolverResponsivo } from "@/contenido/landing";
 
 /**
- * Complementarios (Figma 16:496 móvil, 19:423 escritorio). Móvil: fila con foto de 112 px; sin foto,
- * la columna queda vacía. Desde lg: tres tarjetas con foto de 411×300 arriba; sin foto, un dibujo
- * decorativo de plano en esa caja.
+ * Complementarios (Figma 16:496 móvil, 19:423 escritorio). Móvil: fila con foto de 112 px; desde lg: tres
+ * tarjetas con foto de 411×300 arriba. Sin foto aprobada («Espacios comerciales»: la 18 lleva un letrero de
+ * cliente) se pinta el dibujo decorativo de plano en esa misma caja, en móvil y en escritorio: antes, en
+ * móvil, quedaba un hueco de 112 px.
  */
 export function Complementarios() {
   const { titulo, bajada, items } = landing.complementarios;
@@ -19,7 +20,7 @@ export function Complementarios() {
         {items.map((item) => {
           const idFoto = resolverFoto(item.foto, funciones.nombresClientes);
           return (
-            <li key={item.titulo} className="flex items-center gap-4 lg:flex-col lg:items-stretch lg:gap-3">
+            <li key={item.titulo} className="flex min-h-28 items-center gap-4 lg:min-h-0 lg:flex-col lg:items-stretch lg:gap-3">
               {idFoto ? (
                 <Foto
                   foto={fotos[idFoto]}
@@ -27,11 +28,7 @@ export function Complementarios() {
                   className="size-28 shrink-0 rounded-md lg:aspect-[411/300] lg:size-auto lg:w-full"
                 />
               ) : (
-                <>
-                  {/* Sin foto aprobada: columna vacía en móvil (títulos alineados) y dibujo de plano en escritorio. */}
-                  <span aria-hidden="true" data-sin-foto="" className="size-28 shrink-0 lg:hidden" />
-                  <DibujoPlano className="hidden aspect-[411/300] w-full lg:block" />
-                </>
+                <DibujoPlano className="aspect-[411/300] w-28 shrink-0 lg:w-full" />
               )}
               <div className="flex min-w-0 flex-1 flex-col gap-1 lg:gap-3">
                 <h3 className="texto-h3">{item.titulo}</h3>

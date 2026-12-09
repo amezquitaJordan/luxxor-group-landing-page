@@ -36,10 +36,13 @@ export function Lienzo3D({ descripcionAccesible, fases, controles, exageracion, 
   const [estado, setEstado] = useState<Estado>("respaldo");
   const [fase, setFase] = useState(0);
   const [intentar, setIntentar] = useState(false);
+  // Cruce suave: true cuando el canvas ya dibujó su primer fotograma y se le sube la opacidad.
+  const [cruzado, setCruzado] = useState(false);
 
   const cambiar = useCallback(
     (nuevo: Estado) => {
       setEstado(nuevo);
+      if (nuevo === "respaldo" || nuevo === "cargando") setCruzado(false);
       onEstado?.(nuevo);
     },
     [onEstado],
@@ -79,6 +82,9 @@ export function Lienzo3D({ descripcionAccesible, fases, controles, exageracion, 
           escena.fijarVisible(!document.hidden);
           escena.reproducir();
           cambiar("3d");
+          // montarEscena ya dibujó el primer fotograma. El canvas nace con opacidad 0 (CSS); dos rAF después de
+          // pintarlo así, se le sube a 1 y el respaldo baja a 0: cruce de 400 ms, sin cambio de tamaño.
+          requestAnimationFrame(() => requestAnimationFrame(() => !cancelado && control.current === escena && setCruzado(true)));
         })
         .catch(() => cambiar("respaldo"));
     });
@@ -135,18 +141,37 @@ export function Lienzo3D({ descripcionAccesible, fases, controles, exageracion, 
   const activo = estado === "3d" || estado === "terminado";
 
   return (
-    <div ref={caja} data-estado={estado} className="relative h-full w-full overflow-hidden">
-      {/* Respaldo siempre presente: lo que entrega el servidor y lo que queda si el 3D se descarta. */}
-      <div className={activo ? "absolute inset-0 opacity-0" : "h-full w-full"} aria-hidden={activo || undefined}>
+    <div
+      ref={caja}
+      data-estado={estado}
+      data-cruzado={cruzado}
+      className="group relative h-full w-full overflow-hidden [&>canvas]:opacity-0 [&>canvas]:transition-opacity [&>canvas]:duration-[400ms] [&>canvas]:ease-out motion-reduce:[&>canvas]:transition-none data-[cruzado=true]:[&>canvas]:opacity-100"
+    >
+      {/*
+        Respaldo siempre presente en el DOM: lo que entrega el servidor y lo que queda si el 3D se descarta.
+        Con el 3D activo está oculto a los lectores desde el primer momento (aria-hidden), así hay una sola
+        descripción (el resumen sr-only). Tras el cruce pasa a opacity 0 + visibility hidden.
+      */}
+      <div
+        data-respaldo=""
+        className={
+          !activo
+            ? "h-full w-full"
+            : cruzado
+              ? "invisible absolute inset-0 opacity-0 [transition:opacity_400ms_ease-out,visibility_0s_linear_400ms] motion-reduce:transition-none"
+              : "absolute inset-0 opacity-100 [transition:opacity_400ms_ease-out] motion-reduce:transition-none"
+        }
+        aria-hidden={activo || undefined}
+      >
         <RespaldoSvg descripcion={descripcionAccesible} />
       </div>
       {activo && (
         <>
           {/* Texto de la fase: HTML real sobre el canvas (no pintado en la escena). */}
-          <p className="texto-pequeno pointer-events-none absolute inset-x-2 bottom-2 rounded-sm bg-fondo-superficie/85 px-2 py-1 text-texto-primario">
+          <p className="texto-pequeno pointer-events-none absolute inset-x-2 bottom-2 rounded-sm bg-fondo-superficie/85 px-2 py-1 text-texto-primario opacity-0 transition-opacity duration-[400ms] group-data-[cruzado=true]:opacity-100 motion-reduce:transition-none">
             {fases[fase] ?? fases[0]}
           </p>
-          <p className="texto-anotacion pointer-events-none absolute left-2 top-2 rounded-sm bg-fondo-superficie/85 px-2 py-1 text-texto-laton">
+          <p className="texto-anotacion pointer-events-none absolute left-2 top-2 rounded-sm bg-fondo-superficie/85 px-2 py-1 text-texto-laton opacity-0 transition-opacity duration-[400ms] group-data-[cruzado=true]:opacity-100 motion-reduce:transition-none">
             {exageracion}
           </p>
           {estado === "terminado" && (
