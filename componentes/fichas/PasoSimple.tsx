@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 interface PropsPasoSimple {
   numero: number;
   titulo: string;
@@ -8,7 +10,7 @@ interface PropsPasoSimple {
 /** Paso con regla superior (Figma 89:350 y 89:432). Se usa dentro de un <ol>. */
 export function PasoSimple({ numero, titulo, descripcion }: PropsPasoSimple) {
   return (
-    <li className="flex flex-col gap-3 border-t-2 border-borde-sutil pt-5">
+    <li style={{ "--paso": Math.min(numero - 1, 6) } as CSSProperties} className="paso-trazo relative flex flex-col gap-3 border-t-2 border-borde-sutil pt-5">
       <span aria-hidden="true" className="texto-anotacion text-texto-laton">
         {numero}
       </span>

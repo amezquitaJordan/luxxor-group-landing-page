@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { Foto } from "@/componentes/ui/Foto";
 import { Seccion } from "@/componentes/ui/Seccion";
 import { categoriasGaleria, galeria, type IdCategoriaGaleria, type ItemGaleria } from "@/contenido/galeria";
@@ -58,11 +58,11 @@ export function Galeria() {
       </p>
 
       <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:items-start lg:gap-4">
-        {visibles.map((item) => {
+        {visibles.map((item, indice) => {
           const datos = fotos[item.foto];
           const doble = item.ancho === "doble";
           return (
-            <li key={item.foto} className={cn("aspect-[169/120] lg:aspect-auto", doble && "lg:col-span-2", ALTO[item.altoEscritorio])}>
+            <li key={item.foto} style={{ "--i": Math.min(indice, 8) } as CSSProperties} className={cn("galeria-item aspect-[169/120] lg:aspect-auto", doble && "lg:col-span-2", ALTO[item.altoEscritorio])}>
               <Foto
                 foto={"posicion" in item ? { ...datos, posicion: item.posicion } : datos}
                 sizes={doble ? "(min-width: 64rem) 50vw, 50vw" : "(min-width: 64rem) 25vw, 50vw"}

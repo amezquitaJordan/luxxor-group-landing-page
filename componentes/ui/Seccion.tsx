@@ -26,7 +26,7 @@ interface PropsSeccion {
 }
 
 export function claseTitulo(estilo: "h1" | "h2" = "h1") {
-  return estilo === "h1" ? "texto-h1" : "texto-h2 lg:texto-h1";
+  return `titular-revelar ${estilo === "h1" ? "texto-h1" : "texto-h2 lg:texto-h1"}`;
 }
 
 /**

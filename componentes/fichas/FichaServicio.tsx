@@ -22,7 +22,7 @@ type PropsFichaServicio =
       nivelTitulo?: NivelTitulo;
     };
 
-const marco = "@container rounded-md border border-borde-sutil bg-fondo-superficie p-8";
+const marco = "ficha-servicio @container rounded-md border border-borde-sutil bg-fondo-superficie p-8";
 
 /**
  * Ficha de servicio (Figma 11:32).
@@ -34,7 +34,7 @@ export function FichaServicio(props: PropsFichaServicio) {
   if (props.jerarquia === "secundaria") {
     return (
       <article className={`${marco} flex flex-col gap-4`}>
-        <span aria-hidden="true" className="h-0.5 w-10 bg-detalle-laton" />
+        <span aria-hidden="true" className="ficha-regla h-0.5 w-10 bg-detalle-laton" />
         <TituloFicha nivel={props.nivelTitulo ?? 3} className="texto-h3">{props.titulo}</TituloFicha>
         <p className="texto-cuerpo text-texto-secundario">{props.descripcion}</p>
         <p className="texto-anotacion text-texto-laton">{props.entregable}</p>
@@ -46,7 +46,7 @@ export function FichaServicio(props: PropsFichaServicio) {
   // Contenedor angosto (móvil, Figma 15:187): foto a sangre arriba y contenido con 20 px de margen.
   // Contenedor ancho (≥ 48rem, Figma 11:32): foto a la izquierda con borde y relleno de 32 px.
   return (
-    <article className="@container overflow-hidden rounded-md border border-borde-sutil bg-fondo-superficie">
+    <article className="ficha-servicio @container overflow-hidden rounded-md border border-borde-sutil bg-fondo-superficie">
       <div className="flex flex-col gap-4 pb-6 @3xl:flex-row @3xl:gap-12 @3xl:p-8">
         {imagen ? (
           <Image

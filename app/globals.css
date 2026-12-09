@@ -314,13 +314,73 @@
         animation-range: 0 64px;
       }
     }
-    /* Revelado de fotos: entran con un fundido corto al acercarse al pliegue, una sola vez. */
+    /*
+     * Cada animación explica algo (nada de fundido genérico en cada bloque). Todas con view()/scroll():
+     * sin soporte, el contenido ya está en su estado final.
+     */
     @supports (animation-timeline: view()) {
-      .foto-revelar {
-        animation: revelar-foto linear both;
+      /* 1 · Casos de estudio: la foto se «descubre» de izquierda a derecha, como un plano que se destapa. */
+      .foto-clip {
+        animation: descubrir-foto linear both;
         animation-timeline: view();
-        animation-range: entry 0% entry 35%;
+        animation-range: entry 0% entry 70%;
       }
+      /* 2 · Pasos (Cómo trabajamos, Después de un sismo, brochure): la regla de latón se traza con el
+         scroll, un paso tras otro, para marcar el orden del proceso. */
+      .paso-trazo::before {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        top: -2px;
+        height: 2px;
+        background: var(--color-detalle-laton);
+        transform-origin: left;
+        animation: trazar-regla linear both;
+        animation-timeline: view();
+        animation-range: entry calc(5% * var(--paso, 0)) entry calc(60% + 5% * var(--paso, 0));
+      }
+      /* 3 · Titulares de sección: se destapan de abajo hacia arriba al entrar (clip-path, sin mover el texto). */
+      .titular-revelar {
+        animation: destapar-titular linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 45%;
+      }
+    }
+    /* 4 · Barra de progreso de lectura bajo el encabezado (reemplaza al «cuánto falta»; solo scaleX). */
+    @supports (animation-timeline: scroll()) {
+      .encabezado-sombra::before {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        bottom: -1px;
+        height: 2px;
+        background: var(--color-detalle-laton);
+        transform: scaleX(0);
+        transform-origin: left;
+        animation: progreso-lectura linear both;
+        animation-timeline: scroll(root block);
+      }
+    }
+    /* 5 · Tarjetas de servicio: al apuntarlas se elevan 2 px y la regla de latón se alarga (qué es «principal»). */
+    @media (hover: hover) {
+      .ficha-servicio {
+        transition: translate var(--duracion-estado) var(--curva-asentar);
+      }
+      .ficha-servicio:hover {
+        translate: 0 -2px;
+      }
+      .ficha-regla {
+        transform-origin: left;
+        transition: transform var(--duracion-panel) var(--curva-asentar);
+      }
+      .ficha-servicio:hover .ficha-regla {
+        transform: scaleX(2.4);
+      }
+    }
+    /* 6 · Galería: al filtrar, las fotos que aparecen se destapan en cascada (la lista cambió, no la página). */
+    .galeria-item {
+      animation: destapar-galeria var(--duracion-panel) var(--curva-asentar) both;
+      animation-delay: calc(var(--i, 0) * 40ms);
     }
     /* Acordeón: el contenido de <details> se despliega con el alto (Chromium; en el resto, instantáneo). */
     @supports (interpolate-size: allow-keywords) {
@@ -344,17 +404,45 @@
       opacity: 1;
     }
   }
-  @keyframes revelar-foto {
+  @keyframes descubrir-foto {
     from {
-      opacity: 0;
-      translate: 0 8px;
+      clip-path: inset(0 100% 0 0);
     }
     to {
-      opacity: 1;
-      translate: 0 0;
+      clip-path: inset(0 0 0 0);
     }
   }
-
+  @keyframes trazar-regla {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes destapar-titular {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes progreso-lectura {
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes destapar-galeria {
+    from {
+      clip-path: inset(0 0 100% 0);
+      opacity: 0;
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+      opacity: 1;
+    }
+  }
 
   /*
    * Revelado circular del cambio de tema (View Transitions, lib/tema/transicionTema.ts). La animación de

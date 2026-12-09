@@ -36,12 +36,12 @@ export function CasosDeEstudio() {
             className="flex flex-col gap-6 border-t border-borde-sutil pt-8 lg:flex-row lg:gap-14 lg:pt-12"
           >
             <div className={`flex flex-col gap-3 lg:w-[43.75rem] lg:shrink-0 ${invertido ? "lg:order-2" : ""}`}>
-              {principal && <Foto foto={fotos[principal]} sizes={SIZES_PRINCIPAL} className="aspect-[7/4] w-full rounded-sm" />}
+              {principal && <Foto foto={fotos[principal]} sizes={SIZES_PRINCIPAL} className="foto-clip aspect-[7/4] w-full rounded-sm" />}
               {caso.fotosSecundarias.length > 0 && (
                 <ul className="grid grid-cols-2 gap-3">
                   {caso.fotosSecundarias.map((id) => (
                     <li key={id}>
-                      <Foto foto={fotos[id]} sizes={SIZES_SECUNDARIA} className="aspect-[344/220] w-full rounded-sm" />
+                      <Foto foto={fotos[id]} sizes={SIZES_SECUNDARIA} className="foto-clip aspect-[344/220] w-full rounded-sm" />
                     </li>
                   ))}
                 </ul>
