@@ -7,7 +7,7 @@ interface PropsMarcoLienzo {
   rotulo: string;
   descripcionAccesible: string;
   fases: readonly string[];
-  controles: { pausar: string; reanudar: string; verDeNuevo: string };
+  controles: { verDeNuevo: string };
   exageracion: string;
   resumen: string;
 }

@@ -57,7 +57,7 @@ export interface ContenidoLanding {
       descripcionAccesible: string;
       /** Textos de las cinco fases del guion de 22 s (HTML real sobre el lienzo). */
       fases: readonly [string, string, string, string, string];
-      controles: { pausar: string; reanudar: string; verDeNuevo: string };
+      controles: { verDeNuevo: string };
       /** Insignia siempre visible sobre el dibujo animado. */
       exageracion: string;
       /** Resumen en texto del antes y el después, para lectores de pantalla. */
@@ -213,7 +213,7 @@ export const landing = {
         "Mismo sismo: todos los pisos cumplen",
         "Ilustrativo · no es un análisis de su edificación",
       ],
-      controles: { pausar: "Pausar animación", reanudar: "Reanudar animación", verDeNuevo: "Ver de nuevo" },
+      controles: { verDeNuevo: "Ver de nuevo" },
       exageracion: "Exagerado ×12",
       resumen:
         "Animación ilustrativa de un edificio de ocho pisos. Sin reforzar, con el sismo de diseño los pisos 1 a 3 exceden el límite de deriva. Con riostras metálicas y encamisado de columnas, ante el mismo sismo todos los pisos cumplen. Los desplazamientos están exagerados ×12 y no son el resultado de un análisis de ninguna edificación.",

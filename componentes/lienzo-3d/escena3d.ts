@@ -44,7 +44,6 @@ export interface OpcionesEscena {
 
 export interface ControlEscena {
   reproducir: () => void;
-  pausar: () => void;
   reiniciar: () => void;
   /** Visible = canvas en pantalla y pestaña a la vista; si no, el bucle se detiene. */
   fijarVisible: (visible: boolean) => void;
@@ -318,9 +317,6 @@ export function montarEscena(op: OpcionesEscena): ControlEscena {
     reproducir() {
       enMarcha = true;
       arrancar();
-    },
-    pausar() {
-      enMarcha = false;
     },
     reiniciar() {
       leerPaleta();

@@ -2,7 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 import { landing } from "../../contenido/landing";
 
-const { fases, controles, exageracion } = landing.hero.lienzo;
+const { fases, exageracion } = landing.hero.lienzo;
 const LIENZO = "[data-lienzo] [data-estado]";
 
 async function abrirConMovimiento(page: Page) {
@@ -36,7 +36,6 @@ test.describe("hero: lienzo 3D", () => {
     await expect(page.locator("[data-lienzo] canvas")).toHaveCount(1);
     await expect(page.locator("[data-lienzo]").getByText(fases[0], { exact: true })).toBeVisible();
     await expect(page.locator("[data-lienzo]").getByText(exageracion, { exact: true })).toBeVisible();
-    await expect(page.locator("[data-lienzo]").getByRole("button", { name: controles.pausar })).toBeVisible();
     expect(problemas).toEqual([]);
   });
 
@@ -46,24 +45,11 @@ test.describe("hero: lienzo 3D", () => {
     await expect(page.locator("[data-lienzo]").getByText(fases[1], { exact: true })).toBeVisible({ timeout: 8_000 });
   });
 
-  test("se pausa y se reanuda con el teclado", async ({ page }) => {
+  test("sin botón de pausa mientras corre (defecto WCAG 2.2.2 conocido, decisión del dueño); «Ver de nuevo» solo al terminar", async ({ page }) => {
     await abrirConMovimiento(page);
     await expect(page.locator(LIENZO)).toHaveAttribute("data-estado", "3d", { timeout: 20_000 });
-    const boton = page.locator("[data-lienzo]").getByRole("button", { name: controles.pausar });
-    await boton.focus();
-    await page.keyboard.press("Enter");
-    await expect(page.locator(LIENZO)).toHaveAttribute("data-estado", "pausado");
-    const reanudar = page.locator("[data-lienzo]").getByRole("button", { name: controles.reanudar });
-    await expect(reanudar).toBeFocused();
-    await page.keyboard.press("Space");
-    await expect(page.locator(LIENZO)).toHaveAttribute("data-estado", "3d");
-  });
-
-  test("el botón mide al menos 44 px de alto", async ({ page }) => {
-    await abrirConMovimiento(page);
-    await expect(page.locator(LIENZO)).toHaveAttribute("data-estado", "3d", { timeout: 20_000 });
-    const caja = await page.locator("[data-lienzo]").getByRole("button").first().boundingBox();
-    expect(caja!.height).toBeGreaterThanOrEqual(44);
+    await expect(page.locator("[data-lienzo]").getByRole("button")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: /pausar|reanudar/i })).toHaveCount(0);
   });
 
   test("sin violaciones de accesibilidad con el movimiento activo", async ({ page }) => {

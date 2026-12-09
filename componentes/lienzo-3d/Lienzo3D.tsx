@@ -10,20 +10,22 @@ import { RespaldoSvg } from "./RespaldoSvg";
 interface PropsLienzo3D {
   descripcionAccesible: string;
   fases: readonly string[];
-  controles: { pausar: string; reanudar: string; verDeNuevo: string };
+  controles: { verDeNuevo: string };
   exageracion: string;
   resumen: string;
   onEstado?: (estado: Estado) => void;
 }
 
-export type Estado = "respaldo" | "cargando" | "3d" | "pausado" | "terminado";
+export type Estado = "respaldo" | "cargando" | "3d" | "terminado";
 
 /**
  * Lienzo del hero. El servidor entrega SIEMPRE el dibujo de respaldo (RespaldoSvg). En el cliente, si las
  * señales del navegador lo permiten (lib/lienzo/decision.ts), se descarga el fragmento de three.js en un
  * momento de inactividad y se monta la escena sobre el dibujo. Si falla algo (contexto perdido, equipo lento,
  * error de carga), se quita el canvas y queda el dibujo. Sin movimiento reducido: la animación es un bucle de
- * 22 s que se detiene tras 3 vueltas, se pausa con un botón (WCAG 2.2.2) y solo corre mientras se ve.
+ * 22 s que se detiene sola tras 3 vueltas y solo corre mientras se ve; al terminar, «Ver de nuevo».
+ * DEFECTO CONOCIDO (WCAG 2.2.2, nivel A): no hay botón de pausa mientras corre; decisión del dueño del
+ * proyecto (9-dic-2026). La mitigan la detención automática a los 66 s y prefers-reduced-motion.
  */
 export function Lienzo3D({ descripcionAccesible, fases, controles, exageracion, resumen, onEstado }: PropsLienzo3D) {
   const caja = useRef<HTMLDivElement>(null);
@@ -125,21 +127,12 @@ export function Lienzo3D({ descripcionAccesible, fases, controles, exageracion, 
     };
   }, []);
 
-  const alternar = () => {
-    if (estado === "terminado") {
-      control.current?.reiniciar();
-      cambiar("3d");
-    } else if (estado === "pausado") {
-      control.current?.reproducir();
-      cambiar("3d");
-    } else {
-      control.current?.pausar();
-      cambiar("pausado");
-    }
+  const verDeNuevo = () => {
+    control.current?.reiniciar();
+    cambiar("3d");
   };
 
-  const activo = estado === "3d" || estado === "pausado" || estado === "terminado";
-  const etiquetaBoton = estado === "terminado" ? controles.verDeNuevo : estado === "pausado" ? controles.reanudar : controles.pausar;
+  const activo = estado === "3d" || estado === "terminado";
 
   return (
     <div ref={caja} data-estado={estado} className="relative h-full w-full overflow-hidden">
@@ -156,13 +149,15 @@ export function Lienzo3D({ descripcionAccesible, fases, controles, exageracion, 
           <p className="texto-anotacion pointer-events-none absolute left-2 top-2 rounded-sm bg-fondo-superficie/85 px-2 py-1 text-texto-laton">
             {exageracion}
           </p>
-          <button
-            type="button"
-            onClick={alternar}
-            className="texto-pequeno absolute right-2 top-2 inline-flex min-h-11 items-center rounded-sm border border-borde-sutil bg-fondo-superficie px-3 text-texto-primario hover:bg-fondo-base"
-          >
-            {etiquetaBoton}
-          </button>
+          {estado === "terminado" && (
+            <button
+              type="button"
+              onClick={verDeNuevo}
+              className="texto-pequeno absolute right-2 top-2 inline-flex min-h-11 items-center rounded-sm border border-borde-sutil bg-fondo-superficie px-3 text-texto-primario hover:bg-fondo-base"
+            >
+              {controles.verDeNuevo}
+            </button>
+          )}
           <p className="sr-only">{resumen}</p>
         </>
       )}
