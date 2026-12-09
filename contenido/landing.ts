@@ -455,6 +455,7 @@ export const idsSecciones = {
   hero: "inicio",
   servicios: "servicios",
   cuandoSeNecesita: "cuando-se-necesita",
+  autodiagnostico: "autodiagnostico",
   metodologia: "metodologia",
   ensayos: "ensayos",
   obras: "obras",

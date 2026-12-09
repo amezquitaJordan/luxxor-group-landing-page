@@ -1,3 +1,4 @@
+import { Autodiagnostico } from "@/componentes/secciones/Autodiagnostico";
 import { Complementarios } from "@/componentes/secciones/Complementarios";
 import { Contacto } from "@/componentes/secciones/Contacto";
 import { Credenciales } from "@/componentes/secciones/Credenciales";
@@ -25,6 +26,7 @@ export default function Inicio() {
         <Credenciales />
         <Servicios />
         <CuandoSeNecesita />
+        <Autodiagnostico />
         <Metodologia />
         <Ensayos />
         <ObrasEnEjecucion />

@@ -189,14 +189,20 @@
     overflow: hidden;
   }
 
-  /* Las anclas no quedan debajo del encabezado fijo (64 px móvil, 80 px escritorio). */
-  [id] {
-    scroll-margin-top: calc(4rem + env(safe-area-inset-top));
+  /*
+   * Foco y anclas no quedan debajo del encabezado fijo (WCAG 2.4.11): scroll-padding-top en html con la
+   * altura del encabezado (variable --altura-encabezado, la misma que usa Encabezado) más la zona segura.
+   */
+  :root {
+    --altura-encabezado: 4rem;
   }
   @media (min-width: 64rem) {
-    [id] {
-      scroll-margin-top: 5rem;
+    :root {
+      --altura-encabezado: 5rem;
     }
+  }
+  html {
+    scroll-padding-top: calc(var(--altura-encabezado) + env(safe-area-inset-top));
   }
 
   /* Enlaces dentro de párrafos: subrayados siempre (WCAG 1.4.1, no depender solo del color). */
