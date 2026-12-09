@@ -70,7 +70,7 @@ export function Contacto({ enBrochure = false }: { enBrochure?: boolean }) {
       id={idsSecciones.contacto}
       tituloPropio
       oscura={!enBrochure}
-      fondo={enBrochure ? "superficie" : "base"}
+      fondo="base"
       className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-20"
     >
       <div className="flex flex-col gap-5 lg:gap-6">

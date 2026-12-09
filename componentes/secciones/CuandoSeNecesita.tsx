@@ -11,7 +11,7 @@ import { idsSecciones, landing } from "@/contenido/landing";
 export function CuandoSeNecesita() {
   const { titulo, introduccion, foto, casos } = landing.cuandoSeNecesita;
   return (
-    <Seccion id={idsSecciones.cuandoSeNecesita} tituloPropio fondo="superficie">
+    <Seccion id={idsSecciones.cuandoSeNecesita} tituloPropio>
       <div className="lg:grid lg:grid-cols-2 lg:items-center lg:gap-20">
         <Foto
           foto={fotos[foto]}

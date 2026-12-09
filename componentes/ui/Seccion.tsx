@@ -61,7 +61,9 @@ export function Seccion({
       aria-label={idTitulo ? undefined : etiqueta}
       data-theme={oscura ? "dark" : undefined}
       className={cn(
-        "text-texto-primario",
+        // Línea superior de 1 px: en oscuro (marino 900 / 800) y en claro (concreto / blanco) el contraste entre
+        // fondos contiguos es bajo; la línea marca dónde termina una sección y empieza la siguiente.
+        "border-t border-borde-sutil text-texto-primario",
         fondo === "base" ? "bg-fondo-base" : "bg-fondo-superficie",
         oscura && "[color-scheme:dark]",
         enBanda && "lg:bg-transparent",

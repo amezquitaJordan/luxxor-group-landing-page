@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
  */
 export function Credenciales() {
   return (
-    <section aria-label="Credenciales" className="border-y border-borde-sutil bg-fondo-superficie text-texto-primario">
+    <section aria-label="Credenciales" className="border-t border-borde-sutil bg-fondo-superficie text-texto-primario">
       <ul className="mx-auto grid w-full max-w-[90rem] grid-cols-2 gap-x-4 gap-y-6 px-5 py-8 md:grid-cols-4 md:px-8 lg:flex lg:justify-between lg:gap-6 lg:py-10 xl:px-20">
         {(landing.credenciales as readonly Credencial[]).map((credencial) => (
           <li key={credencial.cifra} className={cn("lg:w-[13.75rem]", credencial.soloEscritorio && "hidden lg:block")}>

@@ -13,7 +13,7 @@ export function PiePagina({ enBrochure = false }: { enBrochure?: boolean }) {
   return (
     <footer
       data-theme={enBrochure ? undefined : "dark"}
-      className={cn("text-texto-primario", enBrochure ? "bg-fondo-base" : "bg-fondo-superficie [color-scheme:dark]")}
+      className={cn("border-t border-borde-sutil text-texto-primario", "bg-fondo-superficie", !enBrochure && "[color-scheme:dark]")}
     >
       <div className="texto-pequeno mx-auto flex w-full max-w-[90rem] flex-col gap-3 px-5 pt-8 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-8 lg:flex-row lg:items-center lg:justify-between lg:pb-8 xl:px-20">
         <p className="text-texto-secundario">

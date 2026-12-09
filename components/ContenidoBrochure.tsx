@@ -66,7 +66,7 @@ export default function ContenidoBrochure() {
 
       <Credenciales />
 
-      <Seccion id="servicios" tituloPropio fondo="superficie" className="lg:grid lg:grid-cols-[minmax(0,27.5rem)_minmax(0,47.5rem)] lg:justify-between lg:gap-20">
+      <Seccion id="servicios" tituloPropio className="lg:grid lg:grid-cols-[minmax(0,27.5rem)_minmax(0,47.5rem)] lg:justify-between lg:gap-20">
         <div className="flex flex-col gap-5">
           <TituloSeccion id="servicios">{servicios.titulo}</TituloSeccion>
           <p className="texto-cuerpo text-texto-secundario">{servicios.bajada}</p>
@@ -84,7 +84,7 @@ export default function ContenidoBrochure() {
         </ul>
       </Seccion>
 
-      <Seccion id="metodologia" titulo={metodologia.titulo} className="gap-6 lg:gap-12">
+      <Seccion id="metodologia" titulo={metodologia.titulo} fondo="superficie" className="gap-6 lg:gap-12">
         <ol className="grid gap-x-10 gap-y-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-y-10">
           {metodologia.pasos.map((paso, indice) => (
             <PasoSimple key={paso.titulo} numero={indice + 1} titulo={paso.titulo} descripcion={paso.descripcion} />
@@ -92,7 +92,7 @@ export default function ContenidoBrochure() {
         </ol>
       </Seccion>
 
-      <Seccion id="obras" tituloPropio fondo="superficie" className="gap-8 lg:grid lg:grid-cols-2 lg:items-start lg:gap-20">
+      <Seccion id="obras" tituloPropio className="gap-8 lg:grid lg:grid-cols-2 lg:items-start lg:gap-20">
         <div className="flex flex-col gap-6">
           <TituloSeccion id="obras" estilo="h2">
             {pagina.obras}
@@ -121,7 +121,7 @@ export default function ContenidoBrochure() {
         </ul>
       </Seccion>
 
-      <Seccion id="equipo" tituloPropio className="gap-10 lg:grid lg:grid-cols-2 lg:items-start lg:gap-20">
+      <Seccion id="equipo" tituloPropio fondo="superficie" className="gap-10 lg:grid lg:grid-cols-2 lg:items-start lg:gap-20">
         <div className="flex flex-col gap-6">
           <TituloSeccion id="equipo">{equipo.titulo}</TituloSeccion>
           <ul>
