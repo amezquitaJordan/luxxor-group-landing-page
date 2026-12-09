@@ -44,6 +44,9 @@ const plexMono = IBM_Plex_Mono({
   variable: "--font-plex-mono",
 });
 
+/** Producción de Vercel: único entorno indexable. */
+const esProduccion = process.env.VERCEL_ENV === "production";
+
 const titulo = `${sitio.nombre} · ${sitio.lema}`;
 const descripcion =
   "Evaluación de vulnerabilidad sísmica, diseño y reforzamiento estructural bajo la NSR-10, en Cali y el suroccidente colombiano.";
@@ -52,8 +55,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(sitio.url),
   title: titulo,
   description: descripcion,
-  // Página provisional durante el rediseño: no indexar. Se retira en la Sesión 8.
-  robots: { index: false, follow: false },
+  // Solo producción (VERCEL_ENV=production) se indexa; las vistas previas y el entorno local, no.
+  robots: esProduccion ? { index: true, follow: true } : { index: false, follow: false },
 };
 
 export const viewport: Viewport = {

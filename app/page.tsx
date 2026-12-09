@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { CasosDeEstudio } from "@/componentes/secciones/CasosDeEstudio";
 import { ComoTrabajamos } from "@/componentes/secciones/ComoTrabajamos";
 import { DespuesDeUnSismo } from "@/componentes/secciones/DespuesDeUnSismo";
@@ -17,6 +18,8 @@ import { Proyectos } from "@/componentes/secciones/Proyectos";
 import { Servicios } from "@/componentes/secciones/Servicios";
 import { OcultarFlotanteMientrasVisible } from "@/componentes/navegacion/OcultarFlotanteMientrasVisible";
 import { ID_CONTENIDO } from "@/contenido/navegacion";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 /** Landing (Figma 03 · Landing — Móvil, 15:2): secciones en el orden del diseño. */
 export default function Inicio() {
