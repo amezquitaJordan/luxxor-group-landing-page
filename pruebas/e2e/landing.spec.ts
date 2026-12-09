@@ -287,24 +287,19 @@ test("oculto, el botón flotante no es una parada de Tab", async ({ page }) => {
   }
 });
 
-test("Complementarios: la fila sin foto conserva la columna y los títulos quedan alineados", async ({ page }, info) => {
+test("Complementarios: la tarjeta sin foto aprobada muestra el dibujo de plano (sin hueco) y no publica fotos excluidas", async ({ page }, info) => {
   await abrir(page, "/");
-  const vacia = page.locator("#complementarios [data-sin-foto]");
-  await expect(vacia).toHaveCount(1);
-  await expect(vacia).toHaveAttribute("aria-hidden", "true");
+  const fila = page.locator("#complementarios li", { hasText: "Espacios comerciales" });
+  // Regla: ninguna foto con letrero de cliente (12, 18, 19): la tarjeta no tiene <img>.
+  await expect(fila.locator("img")).toHaveCount(0);
+  const dibujo = fila.locator("svg[aria-hidden='true']");
+  await expect(dibujo).toBeVisible(); // en móvil antes era un <span> vacío: el hueco del defecto
+  const caja = (await dibujo.boundingBox())!;
+  expect(caja.width / caja.height).toBeCloseTo(411 / 300, 1);
+  if (esMovil(info)) expect(Math.round(caja.width)).toBe(112); // misma columna que las fotos de las otras filas
   const cajas = await page
     .locator("#complementarios h3")
     .evaluateAll((h) => h.map((e) => ({ x: Math.round(e.getBoundingClientRect().left), y: Math.round(e.getBoundingClientRect().top) })));
-  if (esMovil(info)) {
-    // Móvil: filas con la columna de foto de 112 px (vacía en «Espacios comerciales»).
-    expect(new Set(cajas.map((c) => c.x)).size).toBe(1);
-    await expect(page.locator("#complementarios svg")).toBeHidden();
-  } else {
-    // Escritorio: tres tarjetas en fila; la de «Espacios comerciales» lleva el dibujo de plano.
-    expect(new Set(cajas.map((c) => c.y)).size).toBe(1);
-    const dibujo = page.locator("#complementarios svg[aria-hidden='true']");
-    await expect(dibujo).toBeVisible();
-    const caja = (await dibujo.boundingBox())!;
-    expect(caja.width / caja.height).toBeCloseTo(411 / 300, 1);
-  }
+  // Móvil: los tres títulos alineados en x; escritorio: en una sola fila.
+  expect(new Set(cajas.map((c) => (esMovil(info) ? c.x : c.y))).size).toBe(1);
 });
