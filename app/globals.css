@@ -205,6 +205,21 @@
     scroll-padding-top: calc(var(--altura-encabezado) + env(safe-area-inset-top));
   }
 
+  /*
+   * Tokens de movimiento (Sesión 6a). Vocabulario: trazar, armar, asentar; las estructuras no rebotan, así
+   * que todas las curvas son de desaceleración, sin sobreimpulso. Espejo en lib/movimiento.ts (lo comprueba
+   * pruebas/unitarias/movimiento.test.ts). Solo se animan transform, opacity, clip-path y stroke-dashoffset
+   * (excepción documentada: grid-template-rows del acordeón).
+   */
+  :root {
+    --duracion-estado: 150ms; /* respuesta a una acción: botón, respuesta del autodiagnóstico */
+    --duracion-panel: 300ms; /* paneles y reordenamientos */
+    --duracion-revelado: 600ms; /* revelado de fotos, una sola vez */
+    --duracion-cifras: 1200ms; /* cuenta ascendente de cifras, una sola vez */
+    --curva-asentar: cubic-bezier(0.22, 1, 0.36, 1); /* entradas: llega y se asienta */
+    --curva-salida: cubic-bezier(0.4, 0, 1, 1); /* salidas: acelera y se va */
+  }
+
   /* Enlaces dentro de párrafos: subrayados siempre (WCAG 1.4.1, no depender solo del color). */
   :where(p) a {
     text-decoration-line: underline;

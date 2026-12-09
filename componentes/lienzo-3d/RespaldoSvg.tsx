@@ -1,32 +1,28 @@
+import { PISOS, desplazamientoPico, excedeLimite } from "@/lib/estructura/escena-sismo";
+
 /*
- * Elevación 2D del pórtico (respaldo del lienzo 3D). PROVISIONAL (Sesión 4): pinta un solo estado,
- * «Original» con el sismo de diseño, a partir de una tabla fija. En la Sesión 6 los desplazamientos
- * salen de lib/estructura/derivas.ts y el dibujo responde a los controles.
+ * Elevación 2D del pórtico de 8 pisos (respaldo del lienzo 3D): el servidor siempre entrega este dibujo y es
+ * lo que ven quienes piden menos movimiento, ahorran datos o tienen un equipo lento. Pinta el estado sin
+ * reforzar en el pico del sismo de diseño, con el mismo modelo que la animación (lib/estructura/escena-sismo.ts).
  * Colores solo con tokens (clases stroke-*), así sigue al tema.
  */
 
-type Estado = "cumple" | "cerca" | "excede";
+type Estado = "cumple" | "excede";
 
 const ANCHO = 318;
 const ALTO = 216;
-const PISOS = 5;
-const ALTO_PISO = 36;
+const ALTO_PISO = 22;
 const BASE_Y = 200;
 const COLUMNAS_X = [64, 134, 204, 274] as const;
 /** Desplazamiento del techo exagerado para visualizar (px). */
-const DESPLAZAMIENTO_TECHO = 34;
-
-/** Estado de cada piso con el sismo de diseño (calibración del plan §F: 1–2 exceden, 3 cerca, 4–5 cumplen). */
-const ESTADO_PISO: readonly Estado[] = ["excede", "excede", "cerca", "cumple", "cumple"];
+const ESCALA_X = 44; // px por unidad de la escena
 
 const claseTrazo: Record<Estado, string> = {
   cumple: "stroke-grafico-cumple",
-  cerca: "stroke-grafico-cerca",
   excede: "stroke-grafico-excede",
 };
 
-/** Primer modo aproximado: u(i) = U · sen(π/2 · i/n). */
-const desplazamiento = (piso: number) => DESPLAZAMIENTO_TECHO * Math.sin((Math.PI / 2) * (piso / PISOS));
+const desplazamiento = (nivel: number) => desplazamientoPico(nivel, 1) * ESCALA_X;
 const nivelY = (piso: number) => BASE_Y - piso * ALTO_PISO;
 
 export function RespaldoSvg({ descripcion }: { descripcion: string }) {
@@ -54,7 +50,7 @@ export function RespaldoSvg({ descripcion }: { descripcion: string }) {
       {pisos.map((piso) => {
         const abajo = desplazamiento(piso - 1);
         const arriba = desplazamiento(piso);
-        const estado = ESTADO_PISO[piso - 1] ?? "cumple";
+        const estado: Estado = excedeLimite(piso, 1) ? "excede" : "cumple";
         return (
           <g key={piso} className={claseTrazo[estado]} strokeWidth={2.5}>
             {COLUMNAS_X.map((x) => (

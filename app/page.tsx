@@ -6,6 +6,7 @@ import { CuandoSeNecesita } from "@/componentes/secciones/CuandoSeNecesita";
 import { Descargas } from "@/componentes/secciones/Descargas";
 import { DireccionTecnica } from "@/componentes/secciones/DireccionTecnica";
 import { Ensayos } from "@/componentes/secciones/Ensayos";
+import { Galeria } from "@/componentes/secciones/Galeria";
 import { Hero } from "@/componentes/secciones/Hero";
 import { Metodologia } from "@/componentes/secciones/Metodologia";
 import { ObrasEnEjecucion } from "@/componentes/secciones/ObrasEnEjecucion";
@@ -29,6 +30,7 @@ export default function Inicio() {
         <Autodiagnostico />
         <Metodologia />
         <Ensayos />
+        <Galeria />
         <ObrasEnEjecucion />
         <Proyectos />
         <Complementarios />

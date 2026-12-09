@@ -1,4 +1,4 @@
-import { RespaldoSvg } from "./RespaldoSvg";
+import { Lienzo3D } from "./Lienzo3D";
 
 interface PropsMarcoLienzo {
   titulo: string;
@@ -6,6 +6,10 @@ interface PropsMarcoLienzo {
   control: { etiqueta: string; valor: string };
   rotulo: string;
   descripcionAccesible: string;
+  fases: readonly string[];
+  controles: { pausar: string; reanudar: string; verDeNuevo: string };
+  exageracion: string;
+  resumen: string;
 }
 
 const muestras = [
@@ -16,16 +20,15 @@ const muestras = [
 ] as const;
 
 /**
- * Marco del lienzo del hero (Figma 16:190 móvil, 20:4863 escritorio/compacto). Reserva la caja que
- * ocupará Lienzo3D en la Sesión 6, con filas de alto fijo para que el cambio no mueva nada (CLS 0):
+ * Marco del lienzo del hero (Figma 16:190 móvil, 20:4863 escritorio/compacto). Contiene Lienzo3D (dibujo de respaldo + escena three.js), con filas de alto fijo para que el cambio no mueva nada (CLS 0):
  *   móvil: barra 76 px (título y selector apilados) · dibujo 318:216 · leyenda · control 56 px · rótulo
  *   desde md: barra 38 px en fila · dibujo 448:304 (máx. 448 px) · …
  *   compacto: dibujo de 200 px de alto.
  * Desde xl el rótulo queda solo para lectores de pantalla: la nota ilustrativa de la columna de texto
  * lo sustituye a la vista (Figma 04).
- * PROVISIONAL (Sesión 4): sin selector Original/Reforzada ni control deslizante.
+ * Sin selector Original/Reforzada ni control deslizante: la animación de 22 s cuenta el antes y el después.
  */
-export function MarcoLienzo({ titulo, leyenda, control, rotulo, descripcionAccesible }: PropsMarcoLienzo) {
+export function MarcoLienzo({ titulo, leyenda, control, rotulo, descripcionAccesible, fases, controles, exageracion, resumen }: PropsMarcoLienzo) {
   return (
     <figure
       data-lienzo=""
@@ -36,7 +39,7 @@ export function MarcoLienzo({ titulo, leyenda, control, rotulo, descripcionAcces
       </div>
 
       <div className="aspect-[318/216] w-full md:mx-auto md:aspect-[448/304] md:max-w-[28rem] compacto:aspect-auto compacto:h-[12.5rem]">
-        <RespaldoSvg descripcion={descripcionAccesible} />
+        <Lienzo3D descripcionAccesible={descripcionAccesible} fases={fases} controles={controles} exageracion={exageracion} resumen={resumen} />
       </div>
 
       <ul className="flex flex-wrap gap-x-5 gap-y-2">

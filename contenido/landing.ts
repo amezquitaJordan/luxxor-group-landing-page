@@ -53,6 +53,13 @@ export interface ContenidoLanding {
       control: { etiqueta: string; valor: string };
       rotulo: string;
       descripcionAccesible: string;
+      /** Textos de las cinco fases del guion de 22 s (HTML real sobre el lienzo). */
+      fases: readonly [string, string, string, string, string];
+      controles: { pausar: string; reanudar: string; verDeNuevo: string };
+      /** Insignia siempre visible sobre el dibujo animado. */
+      exageracion: string;
+      /** Resumen en texto del antes y el después, para lectores de pantalla. */
+      resumen: string;
     };
   };
   credenciales: readonly Credencial[];
@@ -157,7 +164,19 @@ export const landing = {
         "Desplazamientos exagerados para visualizar. No es un resultado de análisis de ninguna edificación.", // I16:190;15:721
       // VALIDAR CON EL INGENIERO: redacción propia (no está en Figma); depende del límite de deriva y del mensaje del 3D.
       descripcionAccesible:
-        "Pórtico de cinco pisos deformado por el sismo de diseño: los pisos 1 y 2 exceden el límite de deriva, el 3 está cerca y el 4 y el 5 cumplen.",
+        "Pórtico de ocho pisos deformado por el sismo de diseño: los pisos 1 a 3 exceden el límite de deriva y los pisos 4 a 8 cumplen.",
+      // Guion del hero aprobado por Jordan (Sesión 6). VALIDAR CON EL INGENIERO la redacción técnica.
+      fases: [
+        "Edificio de 8 pisos, sin reforzar",
+        "Sismo de diseño: 3 pisos exceden el límite de deriva",
+        "Reforzamiento: riostras metálicas y encamisado",
+        "Mismo sismo: todos los pisos cumplen",
+        "Ilustrativo · no es un análisis de su edificación",
+      ],
+      controles: { pausar: "Pausar animación", reanudar: "Reanudar animación", verDeNuevo: "Ver de nuevo" },
+      exageracion: "Exagerado ×12",
+      resumen:
+        "Animación ilustrativa de un edificio de ocho pisos. Sin reforzar, con el sismo de diseño los pisos 1 a 3 exceden el límite de deriva. Con riostras metálicas y encamisado de columnas, ante el mismo sismo todos los pisos cumplen. Los desplazamientos están exagerados ×12 y no son el resultado de un análisis de ninguna edificación.",
     },
   },
 
@@ -458,6 +477,7 @@ export const idsSecciones = {
   autodiagnostico: "autodiagnostico",
   metodologia: "metodologia",
   ensayos: "ensayos",
+  galeria: "galeria",
   obras: "obras",
   proyectos: "proyectos",
   complementarios: "complementarios",
