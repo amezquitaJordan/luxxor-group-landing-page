@@ -83,7 +83,10 @@ export default function DisenoRaiz({
         <ProveedorTema>
           <Encabezado />
           {children}
-          <BotonFlotanteWhatsApp />
+          {/* Landmark propio: el botón es contenido fijo fuera de <main> y axe exige que esté en una región. */}
+          <aside aria-label="Contacto rápido por WhatsApp">
+            <BotonFlotanteWhatsApp />
+          </aside>
           <ControladorBotonFlotante />
         </ProveedorTema>
         <Analytics />

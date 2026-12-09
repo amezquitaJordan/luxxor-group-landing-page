@@ -19,8 +19,9 @@ function EnlaceExterno({ href, children }: { href: string; children: ReactNode }
 /**
  * Contacto (Figma 17:320 móvil, 20:370 escritorio): sección en modo oscuro en ambos temas. Datos desde
  * config/sitio.ts. Desde lg: llamado (600 px) a la izquierda y datos (600 px) a la derecha.
+ * `enBrochure` (Figma 148:505, 149:500): sobre superficie clara del tema y sin la fila de teléfono.
  */
-export function Contacto() {
+export function Contacto({ enBrochure = false }: { enBrochure?: boolean }) {
   const { titulo, bajada, botonWhatsApp, etiquetas } = landing.contacto;
   const { contacto, direccion, redes } = sitio;
   const datos: { etiqueta: string; valor: ReactNode }[] = [
@@ -28,14 +29,18 @@ export function Contacto() {
       etiqueta: etiquetas.whatsapp,
       valor: <EnlaceExterno href={enlaceWhatsApp(mensajesWhatsApp.general)}>{contacto.whatsapp.visible}</EnlaceExterno>,
     },
-    {
-      etiqueta: etiquetas.telefono,
-      valor: (
-        <a href={enlaceTelefono()} className={claseEnlace}>
-          {contacto.telefono.visible}
-        </a>
-      ),
-    },
+    ...(enBrochure
+      ? []
+      : [
+          {
+            etiqueta: etiquetas.telefono,
+            valor: (
+              <a href={enlaceTelefono()} className={claseEnlace}>
+                {contacto.telefono.visible}
+              </a>
+            ),
+          },
+        ]),
     {
       etiqueta: etiquetas.correo,
       valor: (
@@ -64,7 +69,8 @@ export function Contacto() {
     <Seccion
       id={idsSecciones.contacto}
       tituloPropio
-      oscura
+      oscura={!enBrochure}
+      fondo={enBrochure ? "superficie" : "base"}
       className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-20"
     >
       <div className="flex flex-col gap-5 lg:gap-6">

@@ -1,7 +1,7 @@
 import { FichaProyecto } from "@/componentes/fichas/FichaProyecto";
 import { Seccion } from "@/componentes/ui/Seccion";
 import { funciones } from "@/config/sitio";
-import { segunBandera, validar } from "@/config/validar";
+import { datoPublicable } from "@/lib/proyectos";
 import { idsSecciones, landing, resolverTexto, type ContenidoLanding } from "@/contenido/landing";
 
 /**
@@ -19,7 +19,7 @@ export function Proyectos() {
             <FichaProyecto
               tipologia={ficha.tipologia}
               titulo={resolverTexto(ficha.titulo, funciones.nombresClientes)}
-              dato={ficha.requiere && ficha.datoNeutro ? segunBandera(validar[ficha.requiere], ficha.dato, ficha.datoNeutro) : ficha.dato}
+              dato={datoPublicable(ficha)}
             />
           </li>
         ))}

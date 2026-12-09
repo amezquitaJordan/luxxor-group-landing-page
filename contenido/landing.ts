@@ -127,7 +127,15 @@ export interface ContenidoLanding {
     agendar: string;
     verPreguntas: string;
   };
-  brochure: { titulo: string; descripcion: string; direccion: string; ver: string; descargar: string };
+  brochure: {
+    titulo: string;
+    descripcion: string;
+    direccion: string;
+    ver: string;
+    descargar: string;
+    /** Página /brochure (Figma 148:372, 149:363). */
+    pagina: { titulo: string; introduccion: string; obras: string; portafolio: { titulo: string; texto: string } };
+  };
   proyectos: {
     titulo: string;
     bajada: string;
@@ -424,6 +432,16 @@ export const landing = {
     direccion: "luxxor.com.co/brochure", // 89:416
     ver: "Ver brochure", // I89:418;10:33
     descargar: "Descargar PDF ({peso})", // I89:419;10:39
+    pagina: {
+      titulo: "Brochure de Luxxor Group", // 149:382
+      introduccion:
+        "Lo esencial de nuestro portafolio: servicios, metodología, obras y equipo. Para el detalle completo, descargue el PDF.", // 149:383
+      obras: "Obras en estructura metálica", // 149:453
+      portafolio: {
+        titulo: "Lleve el portafolio completo", // 149:492
+        texto: "Descárguelo para leerlo con calma o compartirlo con su equipo.", // 149:497
+      },
+    },
   },
 
   proyectos: {

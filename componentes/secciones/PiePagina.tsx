@@ -1,5 +1,6 @@
 import { funciones } from "@/config/sitio";
 import { landing } from "@/contenido/landing";
+import { cn } from "@/lib/utils";
 
 /**
  * Pie de página (Figma 17:340): modo oscuro en ambos temas. Los enlaces legales aparecen con
@@ -7,10 +8,13 @@ import { landing } from "@/contenido/landing";
  * Relleno inferior de 96 px en móvil: deja libre la zona del botón flotante.
  * Desde lg (Figma 20:392): una sola fila con la firma y el © a la izquierda y los legales a la derecha.
  */
-export function PiePagina() {
+export function PiePagina({ enBrochure = false }: { enBrochure?: boolean }) {
   const { firma, legales, derechos } = landing.pie;
   return (
-    <footer data-theme="dark" className="bg-fondo-superficie text-texto-primario [color-scheme:dark]">
+    <footer
+      data-theme={enBrochure ? undefined : "dark"}
+      className={cn("text-texto-primario", enBrochure ? "bg-fondo-base" : "bg-fondo-superficie [color-scheme:dark]")}
+    >
       <div className="texto-pequeno mx-auto flex w-full max-w-[90rem] flex-col gap-3 px-5 pt-8 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-8 lg:flex-row lg:items-center lg:justify-between lg:pb-8 xl:px-20">
         <p className="text-texto-secundario">
           {firma}
