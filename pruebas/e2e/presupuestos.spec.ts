@@ -97,16 +97,22 @@ for (const perfil of PERFILES) {
     cargas.push(await page.evaluate(() => ({ lcp: window.__metricas.lcp, elementoLcp: window.__metricas.elementoLcp })));
     const { lcp, elementoLcp } = [...cargas].sort((a, b) => a.lcp - b.lcp)[1]!;
 
-    const sumaKB = (filtro: "js" | "img") =>
+    // JS «inicial» = el que termina de bajar antes del evento load. El fragmento de three.js (S6) se pide en un
+    // momento de inactividad, después de load: es diferido y se informa aparte (jsDiferidoKB), no suma al techo.
+    const sumaKB = (filtro: "js" | "jsDiferido" | "img") =>
       page.evaluate((f) => {
         const recursos = performance.getEntriesByType("resource") as PerformanceResourceTiming[];
+        const [nav] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+        const carga = nav?.loadEventEnd || Infinity;
+        const esJs = (r: PerformanceResourceTiming) => r.initiatorType === "script" || /\.js(\?|$)/.test(r.name);
         const elegidos = recursos.filter((r) =>
-          f === "js" ? r.initiatorType === "script" || /\.js(\?|$)/.test(r.name) : r.name.includes("/_next/image"),
+          f === "js" ? esJs(r) && r.responseEnd <= carga : f === "jsDiferido" ? esJs(r) && r.responseEnd > carga : r.name.includes("/_next/image"),
         );
         return elegidos.reduce((total, r) => total + r.transferSize, 0) / 1024;
       }, filtro);
 
     const jsInicialKB = await sumaKB("js");
+    const jsDiferidoKB = await sumaKB("jsDiferido");
     const fotosEnPrimerPantallazo = await page.evaluate(
       () =>
         [...document.images].filter((img) => img.getClientRects().length && img.getBoundingClientRect().top < window.innerHeight)
@@ -134,6 +140,7 @@ for (const perfil of PERFILES) {
       imagenesAntesDeDesplazarKB: Number(imagenesAntesKB.toFixed(1)),
       imagenesTotalKB: Number(imagenesTotalKB.toFixed(1)),
       jsInicialKB: Number(jsInicialKB.toFixed(1)),
+      jsDiferidoKB: Number(jsDiferidoKB.toFixed(1)),
     };
     console.log(`Presupuestos ${perfil.nombre}:`, JSON.stringify(medido));
     await info.attach(`presupuestos-${perfil.viewport.width}x${perfil.viewport.height}.json`, {

@@ -19,7 +19,7 @@ export function Foto({ foto, sizes, className }: PropsFoto) {
       src={foto.src}
       alt={foto.alt}
       sizes={sizes}
-      className={cn("object-cover dark:brightness-90", className)}
+      className={cn("foto-revelar object-cover dark:brightness-90", className)}
       style={foto.posicion ? { objectPosition: foto.posicion } : undefined}
     />
   );

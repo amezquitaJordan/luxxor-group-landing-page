@@ -196,6 +196,14 @@
   :root {
     --altura-encabezado: 4rem;
   }
+  /*
+   * Los controles del propio encabezado fijo no deben provocar desplazamiento al enfocarse o al hacer clic:
+   * con scroll-padding-top global, el navegador los veía «bajo el relleno» y subía la página (causa de las
+   * pruebas de menu-movil que fallaban desde el commit 8e9f2). El margen negativo anula el relleno solo para ellos.
+   */
+  header :is(a, button) {
+    scroll-margin-top: calc(-1 * var(--altura-encabezado));
+  }
   @media (min-width: 64rem) {
     :root {
       --altura-encabezado: 5rem;
@@ -277,6 +285,73 @@
     .boton-flotante[data-visible="true"] {
       opacity: 0;
       translate: 0 8px;
+    }
+  }
+
+
+  /*
+   * Movimiento barato en CSS (Sesión 6c). Todo es progresivo: sin soporte del navegador, o con «reducir
+   * movimiento», no pasa nada y el contenido ya está en su estado final. Solo transform/opacity (más el alto
+   * de los <details>, excepción documentada igual que el acordeón: block-size sobre ::details-content).
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    /* Sombra del encabezado al desplazarse: aparece en los primeros 64 px de scroll (sin JavaScript). */
+    @supports (animation-timeline: scroll()) {
+      .encabezado-sombra {
+        position: sticky;
+      }
+      .encabezado-sombra::after {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        top: 100%;
+        height: 12px;
+        pointer-events: none;
+        background: linear-gradient(to bottom, rgb(0 0 0 / 0.18), transparent);
+        opacity: 0;
+        animation: sombra-encabezado linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 64px;
+      }
+    }
+    /* Revelado de fotos: entran con un fundido corto al acercarse al pliegue, una sola vez. */
+    @supports (animation-timeline: view()) {
+      .foto-revelar {
+        animation: revelar-foto linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 35%;
+      }
+    }
+    /* Acordeón: el contenido de <details> se despliega con el alto (Chromium; en el resto, instantáneo). */
+    @supports (interpolate-size: allow-keywords) {
+      :root {
+        interpolate-size: allow-keywords;
+      }
+      details::details-content {
+        block-size: 0;
+        overflow: clip;
+        transition:
+          block-size var(--duracion-panel) var(--curva-asentar),
+          content-visibility var(--duracion-panel) allow-discrete;
+      }
+      details[open]::details-content {
+        block-size: auto;
+      }
+    }
+  }
+  @keyframes sombra-encabezado {
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes revelar-foto {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
     }
   }
 

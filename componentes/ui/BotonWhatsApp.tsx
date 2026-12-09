@@ -26,7 +26,7 @@ export function BotonWhatsApp({
       target="_blank"
       rel="noopener noreferrer"
       className={cn(
-        "texto-boton inline-flex min-h-11 items-center gap-2.5 rounded-sm bg-accion-whatsapp px-6 py-3 text-accion-whatsapp-texto",
+        "texto-boton inline-flex min-h-11 items-center gap-2.5 rounded-sm bg-accion-whatsapp px-6 py-3 text-accion-whatsapp-texto transition-[translate,filter] duration-150 hover:brightness-95 active:translate-y-px motion-reduce:transition-none motion-reduce:active:translate-y-0",
         anchoCompleto && "w-full",
         className,
       )}

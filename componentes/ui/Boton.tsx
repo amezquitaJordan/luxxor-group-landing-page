@@ -30,7 +30,7 @@ export type PropsBoton = PropsEnlace | PropsAccion;
  * El tipo Texto se subraya al pasar el puntero (decisión del 13-nov-2026).
  */
 const estilosBase =
-  "texto-boton inline-flex min-h-11 items-center justify-center gap-2 rounded-sm text-center transition-colors duration-150 motion-reduce:transition-none";
+  "texto-boton inline-flex min-h-11 items-center justify-center gap-2 rounded-sm text-center transition-[color,background-color,translate] duration-150 active:translate-y-px motion-reduce:transition-none motion-reduce:active:translate-y-0";
 
 const estilosVariante: Record<VarianteBoton, string> = {
   primario: "bg-accion-primaria-fondo px-6 py-3 text-accion-primaria-texto hover:bg-texto-acento",

@@ -26,7 +26,7 @@ export function Encabezado({ enlaces = enlacesNavegacion }: { enlaces?: readonly
   const hrefAgendar = enlaceWhatsApp(mensajesWhatsApp.agendarVisita);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-borde-sutil bg-fondo-base pt-[env(safe-area-inset-top)]">
+    <header className="encabezado-sombra sticky top-0 z-40 border-b border-borde-sutil bg-fondo-base pt-[env(safe-area-inset-top)]">
       <SaltarContenido />
       {/* Alto total 64/80 px (--altura-encabezado en globals.css) con el borde inferior incluido (Figma 11:81). */}
       <div className="mx-auto flex h-[calc(var(--altura-encabezado)-1px)] max-w-[90rem] items-center justify-between gap-4 px-5 lg:px-8 xl:px-20">
