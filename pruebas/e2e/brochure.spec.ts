@@ -75,3 +75,29 @@ test("axe sin violaciones y sin desbordamiento horizontal", async ({ page }) => 
   const a = await page.evaluate(() => ({ doc: document.documentElement.scrollWidth, vista: document.documentElement.clientWidth }));
   expect(a.doc).toBeLessThanOrEqual(a.vista);
 });
+
+test("portada del PDF en la cabecera y en «Lleve el portafolio completo»: alt, proporción fija y borde latón en oscuro", async ({ page }, info) => {
+  await abrir(page, "/brochure");
+  const portadas = page.locator("main img[alt^='Portada del portafolio']");
+  await expect(portadas).toHaveCount(2);
+  for (let i = 0; i < 2; i++) {
+    const img = portadas.nth(i);
+    await img.scrollIntoViewIfNeeded();
+    await expect.poll(() => img.evaluate((e: HTMLImageElement) => e.complete && e.naturalWidth > 0)).toBe(true);
+    expect(await img.getAttribute("width")).toBe("918");
+    expect(await img.getAttribute("height")).toBe("1188");
+    const caja = (await img.boundingBox())!;
+    expect(Math.abs(caja.width / caja.height - 612 / 792)).toBeLessThan(0.01);
+    if (info.project.name.endsWith("oscuro")) {
+      const [borde, laton] = await img.evaluate((e) => {
+        const sonda = document.createElement("i");
+        sonda.style.color = "var(--color-detalle-laton)";
+        document.body.append(sonda);
+        const color = getComputedStyle(sonda).color;
+        sonda.remove();
+        return [getComputedStyle(e).borderTopColor, color];
+      });
+      expect(borde).toBe(laton);
+    }
+  }
+});

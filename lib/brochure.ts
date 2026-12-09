@@ -43,3 +43,7 @@ export const METADATOS_BROCHURE: Metadata = {
   },
   twitter: { card: "summary", title: TITULO, description: DESCRIPCION },
 };
+
+/** Texto alternativo de la portada del PDF vigente (página 1, tal cual). */
+export const ALT_PORTADA =
+  "Portada del portafolio de Luxxor Group: modelo estructural 3D de edificios de varios pisos, el titular «Sabemos cómo se comporta su edificación ante un sismo» y cuatro datos: NSR-10, ensayos, modelo 3D y más de 20 proyectos en el suroccidente.";
