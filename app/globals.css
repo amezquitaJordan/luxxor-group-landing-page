@@ -1,212 +1,571 @@
 @import "tailwindcss";
 
-/* Tailwind v4: Forzar Dark Mode basado en la clase .dark del HTML */
-@custom-variant dark (&:where(.dark, .dark *));
+/*
+ * Sistema de diseño «Memoria de cálculo» — tokens tomados de Figma (archivo 7IEP7WM4lJvxi33qA0YIf0,
+ * colecciones Primitivos, Color [Claro/Oscuro], Espacio y Radio). Los nombres coinciden con el
+ * code syntax WEB de cada variable de Figma.
+ *
+ * Regla: los componentes solo usan tokens semánticos (bg-fondo-base, text-texto-primario…).
+ * Los hex viven únicamente en los primitivos de este archivo.
+ */
 
-@theme {
-  --color-luxxor-gold: #D4AF37;
-  --color-luxxor-dark: #121212;
-  --color-luxxor-light: #F5F5F5;
+/* El modo oscuro depende del atributo data-theme (next-themes), no de una clase. */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
-  /* Nuevas variables Light Mode Refinadas — Paleta Beige Protagonista */
-  --color-background-light: #F5EDE2;
-  /* Alabastro Cálido — base de secciones principales */
-  --color-surface-light: #EDE5D8;
-  /* Crema Suave — secciones de transición/apoyo */
-  --color-card-light: #FFFFFF;
-  /* Blanco puro — tarjetas sobre sección Beige */
-  --color-text-primary-light: #2A2824;
-  /* Carbón Cálido — títulos y texto principal */
-  --color-text-secondary-light: #5C5A56;
-  /* Gris Topo/Marrón — párrafos secundarios */
-  --color-gold: #D4AF37;
-  --color-gold-glow-light: rgba(212, 175, 55, 0.35);
-  --color-border-light: #E8E0D2;
+/* Hero «Compacto» (Figma 06, 1366×768 real ≈ 650 px útiles): dos columnas y poca altura. */
+@custom-variant compacto (@media (min-width: 80rem) and (max-height: 43.75rem));
 
-  --font-serif: "Playfair Display", serif;
-  --font-sans: "Inter", sans-serif;
-
-  --animate-carousel: carousel 60s linear infinite;
-  --animate-carousel-projects: carousel-projects 45s linear infinite;
-  --animate-pulse-gold: pulse-gold 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
-  --animate-fade-in-up: fade-in-up 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-
-  @keyframes carousel {
-    0% {
-      transform: translateX(0);
-    }
-
-    100% {
-      transform: translateX(-33.333%);
-    }
-  }
-
-  @keyframes carousel-projects {
-    0% {
-      transform: translateX(0);
-    }
-
-    100% {
-      transform: translateX(-33.333%);
-    }
-  }
-
-  @keyframes pulse-gold {
-
-    0%,
-    100% {
-      box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.4);
-    }
-
-    50% {
-      box-shadow: 0 0 0 10px rgba(212, 175, 55, 0);
-    }
-  }
-
-  @keyframes fade-in-up {
-    0% {
-      opacity: 0;
-      transform: translateY(20px);
-    }
-
-    100% {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-}
-
+/* ── Primitivos (no generan utilidades) ─────────────────────────────────── */
 :root {
-  /* Default: LIGHT MODE */
-  --theme-bg-primary: var(--color-background-light);
-  --theme-bg-surface: var(--color-surface-light);
-  --theme-bg-card: var(--color-card-light);
-  --theme-text-primary: var(--color-text-primary-light);
-  --theme-text-secondary: var(--color-text-secondary-light);
-  --theme-border: var(--color-border-light);
-  --theme-gold-glow: var(--color-gold-glow-light);
-  --theme-nav-bg: rgba(255, 255, 255, 0.85);
+  --prim-marino-900: #0b1b33;
+  --prim-marino-800: #142640;
+  --prim-acero-600: #1f4e80;
+  --prim-acero-300: #8db3dd;
+  --prim-pizarra-700: #323a46;
+  --prim-pizarra-600: #47576d;
+  --prim-concreto-100: #eef0f2;
+  --prim-concreto-200: #e2e5e9;
+  --prim-concreto-300: #c9ced5;
+  --prim-blanco: #ffffff;
+  --prim-tinta-900: #1a2230;
+  --prim-gris-600: #5a6472;
+  --prim-gris-300: #a9b2be;
+  --prim-laton-400: #d2b572;
+  --prim-laton-600: #8f6f2e;
+  --prim-laton-700: #7a5c22;
+  --prim-marca-whatsapp: #25d366;
+  --prim-estado-error: #b42318;
+  --prim-estado-error-claro: #f97066;
+  --prim-estado-alerta: #b54708;
+  --prim-estado-alerta-claro: #fdb022;
 
-  /* Aura Dorada Sutil en Tarjetas — Light Mode */
-  --theme-card-border: rgba(212, 175, 55, 0.35);
-  --theme-card-shadow: 0 0 15px rgba(212, 175, 55, 0.12);
-  --theme-card-shadow-hover: 0 5px 25px rgba(212, 175, 55, 0.35);
+  /* Espacio (Figma espacio/N = N × 4 px = escala por defecto de Tailwind: p-4 = 16 px). */
+  --esp-espacio-1: 0.25rem;
+  --esp-espacio-2: 0.5rem;
+  --esp-espacio-3: 0.75rem;
+  --esp-espacio-4: 1rem;
+  --esp-espacio-6: 1.5rem;
+  --esp-espacio-8: 2rem;
+  --esp-espacio-12: 3rem;
+  --esp-espacio-16: 4rem;
+  --esp-espacio-24: 6rem;
+  --esp-espacio-32: 8rem;
+
+  /* Radio (Figma radio/*). */
+  --rad-radio-0: 0px;
+  --rad-radio-sm: 2px;
+  --rad-radio-md: 4px;
+  --rad-radio-lg: 8px;
+  --rad-radio-completo: 999px;
 }
 
-:root[data-theme="dark"] {
-  /* Secundario: DARK MODE (El existente originalmente) */
-  --theme-bg-primary: var(--color-luxxor-dark);
-  --theme-bg-surface: #1A1A1A;
-  /* Para contenedores */
-  --theme-bg-card: #151515;
-  /* Para tarjetas */
-  --theme-text-primary: #ffffff;
-  --theme-text-secondary: #9ca3af;
-  /* Equivale a text-gray-400 */
-  --theme-border: rgba(255, 255, 255, 0.1);
-  --theme-gold-glow: rgba(212, 175, 55, 0.08);
-  --theme-nav-bg: rgba(0, 0, 0, 0.75);
+/* ── Tokens semánticos: modo Claro (valores por defecto) ────────────────── */
+@theme static {
+  --color-*: initial;
+  --color-fondo-base: var(--prim-concreto-100);
+  --color-fondo-superficie: var(--prim-blanco);
+  --color-fondo-elevado: var(--prim-blanco);
+  --color-fondo-invertido: var(--prim-marino-900);
+  --color-texto-primario: var(--prim-tinta-900);
+  --color-texto-secundario: var(--prim-gris-600);
+  --color-texto-invertido: var(--prim-blanco);
+  --color-texto-acento: var(--prim-acero-600);
+  --color-texto-laton: var(--prim-laton-700);
+  --color-borde-sutil: var(--prim-concreto-300);
+  --color-borde-fuerte: var(--prim-tinta-900);
+  --color-detalle-laton: var(--prim-laton-600);
+  --color-accion-primaria-fondo: var(--prim-marino-900);
+  --color-accion-primaria-texto: var(--prim-blanco);
+  --color-accion-whatsapp: var(--prim-marca-whatsapp);
+  --color-accion-whatsapp-texto: var(--prim-marino-900);
+  --color-grafico-excede: var(--prim-estado-error);
+  --color-grafico-cerca: var(--prim-estado-alerta);
+  --color-grafico-cumple: var(--prim-acero-600);
 
-  /* Aura Dorada Unificada en Tarjetas — Dark Mode */
-  --theme-card-border: rgba(212, 175, 55, 0.35);
-  --theme-card-shadow: 0 0 15px rgba(212, 175, 55, 0.12);
-  --theme-card-shadow-hover: 0 5px 25px rgba(212, 175, 55, 0.35);
+  --radius-*: initial;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
 }
 
-body {
-  background-color: var(--theme-bg-primary);
-  color: var(--theme-text-primary);
-  font-family: var(--font-sans);
-  overflow-x: hidden;
-  transition: background-color 0.75s cubic-bezier(0.4, 0, 0.2, 1), color 0.75s cubic-bezier(0.4, 0, 0.2, 1);
+/* Fuentes: variables que inyecta next/font en <html> (ver app/layout.tsx). */
+@theme inline {
+  --font-texto: var(--font-plex-sans), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-titular: var(--font-plex-condensed), "Arial Narrow", system-ui, sans-serif;
+  --font-dato: var(--font-plex-condensed-dato), var(--font-plex-condensed), "Arial Narrow", sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, "Cascadia Mono", Consolas, monospace;
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: var(--font-serif);
-}
-
-::selection {
-  background-color: var(--color-luxxor-gold);
-  color: var(--color-luxxor-dark);
-}
-
-/* Pure CSS Utils */
-.hover-lift-gold {
-  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.4s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.hover-lift-gold:hover {
-  transform: translateY(-8px);
-  box-shadow: 0 10px 30px -15px rgba(212, 175, 55, 0.3);
-  border-color: var(--color-luxxor-gold);
-}
-
-/* Pure CSS Utils for Performance */
-.animate-scroll-bounce {
-  animation: scroll-bounce 1.5s infinite ease-in-out;
-}
-
-@keyframes scroll-bounce {
-
-  0%,
-  100% {
-    transform: translateY(0);
+@layer base {
+  /* ── Tokens semánticos: modo Oscuro ── */
+  [data-theme="dark"] {
+    --color-fondo-base: var(--prim-marino-900);
+    --color-fondo-superficie: var(--prim-marino-800);
+    --color-fondo-elevado: var(--prim-pizarra-700);
+    --color-fondo-invertido: var(--prim-concreto-100);
+    --color-texto-primario: var(--prim-blanco);
+    --color-texto-secundario: var(--prim-gris-300);
+    --color-texto-invertido: var(--prim-tinta-900);
+    --color-texto-acento: var(--prim-acero-300);
+    --color-texto-laton: var(--prim-laton-400);
+    --color-borde-sutil: var(--prim-pizarra-600);
+    --color-borde-fuerte: var(--prim-gris-300);
+    --color-detalle-laton: var(--prim-laton-400);
+    --color-accion-primaria-fondo: var(--prim-concreto-100);
+    --color-accion-primaria-texto: var(--prim-marino-900);
+    --color-accion-whatsapp: var(--prim-marca-whatsapp);
+    --color-accion-whatsapp-texto: var(--prim-marino-900);
+    --color-grafico-excede: var(--prim-estado-error-claro);
+    --color-grafico-cerca: var(--prim-estado-alerta-claro);
+    --color-grafico-cumple: var(--prim-acero-300);
   }
 
-  50% {
-    transform: translateY(8px);
+  /* Sin JavaScript (no hay data-theme): seguir la preferencia del sistema. */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+      --color-fondo-base: var(--prim-marino-900);
+      --color-fondo-superficie: var(--prim-marino-800);
+      --color-fondo-elevado: var(--prim-pizarra-700);
+      --color-fondo-invertido: var(--prim-concreto-100);
+      --color-texto-primario: var(--prim-blanco);
+      --color-texto-secundario: var(--prim-gris-300);
+      --color-texto-invertido: var(--prim-tinta-900);
+      --color-texto-acento: var(--prim-acero-300);
+      --color-texto-laton: var(--prim-laton-400);
+      --color-borde-sutil: var(--prim-pizarra-600);
+      --color-borde-fuerte: var(--prim-gris-300);
+      --color-detalle-laton: var(--prim-laton-400);
+      --color-accion-primaria-fondo: var(--prim-concreto-100);
+      --color-accion-primaria-texto: var(--prim-marino-900);
+      --color-accion-whatsapp: var(--prim-marca-whatsapp);
+      --color-accion-whatsapp-texto: var(--prim-marino-900);
+      --color-grafico-excede: var(--prim-estado-error-claro);
+      --color-grafico-cerca: var(--prim-estado-alerta-claro);
+      --color-grafico-cumple: var(--prim-acero-300);
+    }
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-fondo-base);
+    color: var(--color-texto-primario);
+    font-family: var(--font-texto);
+    font-size: clamp(1rem, 0.958rem + 0.185vw, 1.125rem);
+    line-height: 1.55;
+  }
+
+  /* Foco visible: anillo de latón de 2 px (Figma, componente Botón · Estado=Foco). */
+  :focus-visible {
+    outline: 2px solid var(--color-detalle-laton);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
+  /*
+   * Foco no oculto (WCAG 2.4.11): al moverse con el teclado, el navegador deja libre la franja del
+   * botón flotante (56 px + 24 px de margen en móvil, 56 + 40 en escritorio, más la zona segura).
+   * El pie añade el mismo relleno al final de la página.
+   */
+  html {
+    scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+  @media (min-width: 64rem) {
+    html {
+      scroll-padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+    }
+  }
+
+  /* Bloqueo de scroll mientras el menú móvil está abierto (lo pone y lo quita MenuMovil). */
+  html[data-scroll-bloqueado] {
+    overflow: hidden;
+  }
+
+  /*
+   * Foco y anclas no quedan debajo del encabezado fijo (WCAG 2.4.11): scroll-padding-top en html con la
+   * altura del encabezado (variable --altura-encabezado, la misma que usa Encabezado) más la zona segura.
+   */
+  :root {
+    --altura-encabezado: 4rem;
+  }
+  /*
+   * Los controles del propio encabezado fijo no deben provocar desplazamiento al enfocarse o al hacer clic:
+   * con scroll-padding-top global, el navegador los veía «bajo el relleno» y subía la página (causa de las
+   * pruebas de menu-movil que fallaban desde el commit 8e9f2). El margen negativo anula el relleno solo para ellos.
+   */
+  header :is(a, button) {
+    scroll-margin-top: calc(-1 * var(--altura-encabezado));
+  }
+  @media (min-width: 64rem) {
+    :root {
+      --altura-encabezado: 5rem;
+    }
+  }
+  html {
+    scroll-padding-top: calc(var(--altura-encabezado) + env(safe-area-inset-top));
+  }
+
+  /*
+   * Tokens de movimiento (Sesión 6a). Vocabulario: trazar, armar, asentar; las estructuras no rebotan, así
+   * que todas las curvas son de desaceleración, sin sobreimpulso. Espejo en lib/movimiento.ts (lo comprueba
+   * pruebas/unitarias/movimiento.test.ts). Solo se animan transform, opacity, clip-path y stroke-dashoffset
+   * (excepción documentada: grid-template-rows del acordeón).
+   */
+  :root {
+    --duracion-estado: 150ms; /* respuesta a una acción: botón, respuesta del autodiagnóstico */
+    --duracion-panel: 300ms; /* paneles y reordenamientos */
+    --duracion-revelado: 600ms; /* revelado de fotos, una sola vez */
+    --duracion-cifras: 1200ms; /* cuenta ascendente de cifras, una sola vez */
+    --curva-asentar: cubic-bezier(0.22, 1, 0.36, 1); /* entradas: llega y se asienta */
+    --curva-salida: cubic-bezier(0.4, 0, 1, 1); /* salidas: acelera y se va */
+  }
+
+  /* Enlaces dentro de párrafos: subrayados siempre (WCAG 1.4.1, no depender solo del color). */
+  :where(p) a {
+    text-decoration-line: underline;
+    text-underline-offset: 4px;
   }
 }
 
-.bg-noise {
-  position: absolute;
-  inset: 0;
-  opacity: 0.03;
-  pointer-events: none;
-  mix-blend-mode: normal;
-  z-index: -10;
+/* ── Entradas y salidas (sin JS de animación; plan §E #5 y #10) ──────────────────────────────
+ * @starting-style da el estado inicial al aparecer y transition-behavior: allow-discrete deja
+ * animar display/overlay/visibility, así la salida se pinta después de close() o al ocultarse.
+ * Navegadores sin `overlay` animable (Firefox, Safari) cierran el menú sin animación de salida.
+ */
+@layer components {
+  /* Menú móvil (<dialog>): entrada 200 ms cubic-bezier(.2,0,0,1), salida 150 ms ease-in; opacidad y translateY(-8px). */
+  .menu-movil {
+    opacity: 0;
+    translate: 0 -8px;
+    transition:
+      opacity 150ms ease-in,
+      translate 150ms ease-in,
+      display 150ms allow-discrete,
+      overlay 150ms allow-discrete;
+  }
+  .menu-movil[open] {
+    opacity: 1;
+    translate: 0 0;
+    transition-duration: 200ms;
+    transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+  @starting-style {
+    .menu-movil[open] {
+      opacity: 0;
+      translate: 0 -8px;
+    }
+  }
+
+  /* Botón flotante: 200 ms, opacidad y translateY(8px); oculto queda invisible al terminar la transición. */
+  .boton-flotante {
+    transition:
+      opacity 200ms ease-out,
+      translate 200ms ease-out,
+      visibility 200ms allow-discrete;
+  }
+  .boton-flotante[data-visible="true"] {
+    opacity: 1;
+    translate: 0 0;
+    visibility: visible;
+  }
+  .boton-flotante[data-visible="false"] {
+    opacity: 0;
+    translate: 0 8px;
+    visibility: hidden;
+  }
+  @starting-style {
+    .boton-flotante[data-visible="true"] {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
+
+
+  /*
+   * Movimiento barato en CSS (Sesión 6c). Todo es progresivo: sin soporte del navegador, o con «reducir
+   * movimiento», no pasa nada y el contenido ya está en su estado final. Solo transform/opacity (más el alto
+   * de los <details>, excepción documentada igual que el acordeón: block-size sobre ::details-content).
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    /* Sombra del encabezado al desplazarse: aparece en los primeros 64 px de scroll (sin JavaScript). */
+    @supports (animation-timeline: scroll()) {
+      .encabezado-sombra {
+        position: sticky;
+      }
+      .encabezado-sombra::after {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        top: 100%;
+        height: 12px;
+        pointer-events: none;
+        background: linear-gradient(to bottom, rgb(0 0 0 / 0.18), transparent);
+        opacity: 0;
+        animation: sombra-encabezado linear both;
+        animation-timeline: scroll(root block);
+        animation-range: 0 64px;
+      }
+    }
+    /*
+     * Cada animación explica algo (nada de fundido genérico en cada bloque). Todas con view()/scroll():
+     * sin soporte, el contenido ya está en su estado final.
+     */
+    @supports (animation-timeline: view()) {
+      /* 1 · Casos de estudio: la foto se «descubre» de izquierda a derecha, como un plano que se destapa. */
+      .foto-clip {
+        animation: descubrir-foto linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 70%;
+      }
+      /* 2 · Pasos (Cómo trabajamos, Después de un sismo, brochure): la regla de latón se traza con el
+         scroll, un paso tras otro, para marcar el orden del proceso. */
+      .paso-trazo::before {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        top: -2px;
+        height: 2px;
+        background: var(--color-detalle-laton);
+        transform-origin: left;
+        animation: trazar-regla linear both;
+        animation-timeline: view();
+        animation-range: entry calc(5% * var(--paso, 0)) entry calc(60% + 5% * var(--paso, 0));
+      }
+      /* 3 · Titulares de sección: se destapan de abajo hacia arriba al entrar (clip-path, sin mover el texto). */
+      .titular-revelar {
+        animation: destapar-titular linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 45%;
+      }
+    }
+    /* 4 · Barra de progreso de lectura bajo el encabezado (reemplaza al «cuánto falta»; solo scaleX). */
+    @supports (animation-timeline: scroll()) {
+      .encabezado-sombra::before {
+        content: "";
+        position: absolute;
+        inset-inline: 0;
+        bottom: -1px;
+        height: 2px;
+        background: var(--color-detalle-laton);
+        transform: scaleX(0);
+        transform-origin: left;
+        animation: progreso-lectura linear both;
+        animation-timeline: scroll(root block);
+      }
+    }
+    /* 5 · Tarjetas de servicio: al apuntarlas se elevan 2 px y la regla de latón se alarga (qué es «principal»). */
+    @media (hover: hover) {
+      .ficha-servicio {
+        transition: translate var(--duracion-estado) var(--curva-asentar);
+      }
+      .ficha-servicio:hover {
+        translate: 0 -2px;
+      }
+      .ficha-regla {
+        transform-origin: left;
+        transition: transform var(--duracion-panel) var(--curva-asentar);
+      }
+      .ficha-servicio:hover .ficha-regla {
+        transform: scaleX(2.4);
+      }
+    }
+    /* 6 · Galería: al filtrar, las fotos que aparecen se destapan en cascada (la lista cambió, no la página). */
+    .galeria-item {
+      animation: destapar-galeria var(--duracion-panel) var(--curva-asentar) both;
+      animation-delay: calc(var(--i, 0) * 40ms);
+    }
+    /* Acordeón: el contenido de <details> se despliega con el alto (Chromium; en el resto, instantáneo). */
+    @supports (interpolate-size: allow-keywords) {
+      :root {
+        interpolate-size: allow-keywords;
+      }
+      details::details-content {
+        block-size: 0;
+        overflow: clip;
+        transition:
+          block-size var(--duracion-panel) var(--curva-asentar),
+          content-visibility var(--duracion-panel) allow-discrete;
+      }
+      details[open]::details-content {
+        block-size: auto;
+      }
+    }
+  }
+  @keyframes sombra-encabezado {
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes descubrir-foto {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes trazar-regla {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes destapar-titular {
+    from {
+      clip-path: inset(0 0 100% 0);
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  @keyframes progreso-lectura {
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @keyframes destapar-galeria {
+    from {
+      clip-path: inset(0 0 100% 0);
+      opacity: 0;
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+      opacity: 1;
+    }
+  }
+
+  /*
+   * Revelado circular del cambio de tema (View Transitions, lib/tema/transicionTema.ts). La animación de
+   * clip-path la crea el script; aquí solo se apaga el fundido por defecto. Con movimiento reducido el
+   * script ni siquiera inicia la transición.
+   */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(root) {
+    z-index: 0;
+  }
+  ::view-transition-new(root) {
+    z-index: 1;
+  }
+
+  /* Movimiento reducido: sin desplazamientos, solo opacidad. */
+  @media (prefers-reduced-motion: reduce) {
+    .menu-movil,
+    .menu-movil[open],
+    .boton-flotante,
+    .boton-flotante[data-visible] {
+      translate: none;
+    }
+    @starting-style {
+      .menu-movil[open],
+      .boton-flotante[data-visible="true"] {
+        translate: none;
+      }
+    }
+  }
 }
 
-.bg-glow-gold-top {
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 500px;
-  height: 500px;
-  background: radial-gradient(circle, rgba(212, 175, 55, 0.08) 0%, transparent 70%);
-  pointer-events: none;
-  transform: translate(50%, -50%);
-  border-radius: 50%;
+/* ── Tipografía fluida (estilos Móvil/* → Escritorio/* de Figma, 360 → 1440 px) ── */
+@utility texto-display {
+  font-family: var(--font-titular);
+  font-weight: 600;
+  font-size: clamp(2.5rem, 2rem + 2.222vw, 4rem);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
 }
 
-.bg-glow-gold-bottom {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 500px;
-  height: 500px;
-  background: radial-gradient(circle, rgba(212, 175, 55, 0.08) 0%, transparent 70%);
-  pointer-events: none;
-  transform: translate(-50%, 50%);
-  border-radius: 50%;
+@utility texto-h1 {
+  font-family: var(--font-titular);
+  font-weight: 600;
+  font-size: clamp(2rem, 1.667rem + 1.481vw, 3rem);
+  line-height: 1.1;
+  letter-spacing: -0.005em;
 }
 
-.luxxor-card-premium {
-  border: 1px solid var(--theme-card-border);
-  box-shadow: var(--theme-card-shadow);
-  /* REEMPLAZO: Evitar 'all' para no chocar con Framer Motion */
-  transition-property: background-color, border-color, box-shadow, transform;
-  transition-duration: 0.6s;
-  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+@utility texto-h2 {
+  font-family: var(--font-titular);
+  font-weight: 600;
+  font-size: clamp(1.625rem, 1.417rem + 0.926vw, 2.25rem);
+  line-height: 1.15;
 }
 
-.luxxor-card-premium:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--theme-card-shadow-hover);
-  border-color: var(--color-luxxor-gold);
+@utility texto-h3 {
+  font-family: var(--font-titular);
+  font-weight: 600;
+  font-size: clamp(1.25rem, 1.167rem + 0.37vw, 1.5rem);
+  line-height: 1.25;
+}
+
+@utility texto-cuerpo-lg {
+  font-family: var(--font-texto);
+  font-weight: 400;
+  font-size: clamp(1.125rem, 1.083rem + 0.185vw, 1.25rem);
+  line-height: 1.55;
+}
+
+@utility texto-cuerpo {
+  font-family: var(--font-texto);
+  font-weight: 400;
+  font-size: clamp(1rem, 0.958rem + 0.185vw, 1.125rem);
+  line-height: 1.55;
+}
+
+@utility texto-cuerpo-fuerte {
+  font-family: var(--font-texto);
+  font-weight: 600;
+  font-size: clamp(1rem, 0.958rem + 0.185vw, 1.125rem);
+  line-height: 1.55;
+}
+
+@utility texto-pequeno {
+  font-family: var(--font-texto);
+  font-weight: 400;
+  font-size: clamp(0.875rem, 0.854rem + 0.093vw, 0.9375rem);
+  line-height: 1.45;
+}
+
+/* Cifras: instancia propia de Plex Sans Condensed 500, sin precarga. */
+@utility texto-dato {
+  font-family: var(--font-dato);
+  font-weight: 500;
+  font-size: clamp(2rem, 1.5rem + 2.222vw, 3.5rem);
+  line-height: 1;
+  letter-spacing: -0.005em;
+  font-variant-numeric: tabular-nums;
+}
+
+@utility texto-boton {
+  font-family: var(--font-texto);
+  font-weight: 600;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* Anotaciones con contenido: mínimo 14 px (decisión del 12-nov-2026; Figma usa 12 → 13). */
+@utility texto-anotacion {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: clamp(0.875rem, 0.854rem + 0.093vw, 0.9375rem);
+  line-height: 1.3;
+}
+
+/* Letras de ejes estructurales: decorativas (aria-hidden), 12 px. */
+@utility texto-eje {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: 0.75rem;
+  line-height: 1;
 }
