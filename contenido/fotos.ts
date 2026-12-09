@@ -1,4 +1,17 @@
 import type { StaticImageData } from "next/image";
+import acabadosCocina from "@/activos/fotos/acabados-cocina.jpg";
+import acabadosMuebleIluminado from "@/activos/fotos/acabados-mueble-iluminado.jpg";
+import acabadosPanelIluminado from "@/activos/fotos/acabados-panel-iluminado.jpg";
+import casoViviendaConstruida from "@/activos/fotos/caso-vivienda-construida.jpg";
+import casoViviendaModelo from "@/activos/fotos/caso-vivienda-modelo.jpg";
+import casoViviendaRender from "@/activos/fotos/caso-vivienda-render.jpg";
+import galeriaCasaLaderaTerminada from "@/activos/fotos/galeria-casa-ladera-terminada.jpg";
+import obraCimentacion2 from "@/activos/fotos/obra-cimentacion-2.jpg";
+import obraCubiertaCerchas from "@/activos/fotos/obra-cubierta-cerchas.jpg";
+import obraCubiertaCurva from "@/activos/fotos/obra-cubierta-curva.jpg";
+import obraCubiertaVistaInferior from "@/activos/fotos/obra-cubierta-vista-inferior.jpg";
+import obraPorticoTerraza from "@/activos/fotos/obra-portico-terraza.jpg";
+import renderCasaModerna from "@/activos/fotos/render-casa-moderna.jpg";
 import ensayosInspeccionColumna from "@/activos/fotos/ensayos-inspeccion-columna.jpg";
 import complementarioMobiliario from "@/activos/fotos/complementario-mobiliario.jpg";
 import complementarioRenderFachada from "@/activos/fotos/complementario-render-fachada.jpg";
@@ -12,7 +25,8 @@ import vulnerabilidadMedicionFisura from "@/activos/fotos/vulnerabilidad-medicio
 /**
  * Fotos optimizadas (scripts/optimizar-fotos.mjs → activos/fotos). La importación estática da
  * ancho, alto y blurDataURL, y una URL con hash cacheable de forma inmutable.
- * Textos alternativos neutros: describen lo que se ve, sin atribuir cargos a las personas.
+ * Textos alternativos neutros: describen lo que se ve, sin atribuir cargos a las personas, sin
+ * nombrar obras ni clientes y sin pie de foto (la galería no los muestra: validar.piesDeFotoGaleria).
  */
 export interface Foto {
   src: StaticImageData;
@@ -44,6 +58,34 @@ export const fotos = {
   // Texto alternativo previsto para cuando se autorice: «Fachada de una droguería en un centro comercial.»
   renderFachada: { src: complementarioRenderFachada, alt: "Render de la fachada de un edificio." },
   mobiliario: { src: complementarioMobiliario, alt: "Mueble de oficina a la medida con repisas iluminadas." },
+  // Sesión 5b · galería de obra y casos de estudio (Figma 75:742, 77:776). Las del zip: 2, 7, 21 y 24
+  // (21 y 24 recortadas para dejar fuera un cuadro y una cama con herramientas). Las del PDF: el resto.
+  obraPorticoTerraza: { src: obraPorticoTerraza, alt: "Pórtico metálico sobre una terraza, con la ciudad al fondo." },
+  obraCimentacion2: {
+    src: obraCimentacion2,
+    alt: "Cimentación en obra con formaleta de madera y acero de refuerzo, vista desde otro ángulo.",
+  },
+  acabadosMuebleIluminado: {
+    src: acabadosMuebleIluminado,
+    alt: "Mueble a la medida con repisas iluminadas y puertas de vidrio ahumado.",
+  },
+  acabadosPanelIluminado: {
+    src: acabadosPanelIluminado,
+    alt: "Panel de pared con listones, vitrinas de vidrio a los lados e iluminación LED.",
+  },
+  casoViviendaConstruida: { src: casoViviendaConstruida, alt: "Casa de dos pisos con fachada blanca y ventanales azules, en obra." },
+  casoViviendaModelo: { src: casoViviendaModelo, alt: "Modelo tridimensional de una estructura con vigas y columnas de colores." },
+  casoViviendaRender: { src: casoViviendaRender, alt: "Render de una casa campestre de dos pisos con piscina y un pórtico en la terraza." },
+  casaLaderaTerminada: { src: galeriaCasaLaderaTerminada, alt: "Vivienda de dos niveles con fachada blanca y ventanales, sobre una ladera con escalera." },
+  acabadosCocina: { src: acabadosCocina, alt: "Cocina con mesón de mármol, taburetes y lámparas colgantes." },
+  obraCubiertaCerchas: { src: obraCubiertaCerchas, alt: "Cerchas metálicas blancas de una cubierta en montaje, con una grúa al fondo." },
+  obraCubiertaVistaInferior: {
+    src: obraCubiertaVistaInferior,
+    alt: "Cubierta metálica vista desde abajo, con andamios y muros de ladrillo.",
+  },
+  // Qué obra muestra la cubierta curva está por validar (validar.fotoCubiertaCurva): el alt no la nombra.
+  obraCubiertaCurva: { src: obraCubiertaCurva, alt: "Cubierta metálica curva sobre una cancha, con una camioneta al frente." },
+  renderCasaModerna: { src: renderCasaModerna, alt: "Render de una vivienda moderna con paneles de madera y amplios ventanales, rodeada de césped." },
 } as const satisfies Record<string, Foto>;
 
 export type IdFoto = keyof typeof fotos;

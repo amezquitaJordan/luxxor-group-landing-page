@@ -19,10 +19,20 @@ npm run build
 npm start          # servidor de producción local
 npm run test:e2e   # pruebas E2E y de accesibilidad (Playwright; la primera vez: npx playwright install chromium)
 npm run test:presupuestos   # LCP, CLS, imágenes y JS inicial en móvil (CPU ×4, 4G lenta), con un solo worker
-npm run fotos -- --recursos "C:\Luxxor\recursos"   # optimiza fotos (activos/fotos) y copia los PDF (public/descargas)
+$env:RECURSOS_LUXXOR = "C:\Luxxor\recursos"; npm run fotos   # PowerShell: optimiza fotos (activos/fotos) y copia los PDF (public/descargas)
 ```
 
-Las fotos originales y los PDF viven fuera del repositorio (`RUTA_RECURSOS`); solo se versiona lo optimizado.
+### Fotos y PDF (`npm run fotos`)
+Las fotos originales y los PDF viven **fuera del repositorio**; solo se versiona lo optimizado.
+
+| Variable / opción | Qué hace |
+|---|---|
+| `RECURSOS_LUXXOR` | Carpeta con las fotos `1.jpeg`…`29.jpeg` y `pdf-corregidos/` (el portafolio y la tarjeta). Obligatoria; si falta, el script lo dice y no hace nada. También acepta `--recursos "<ruta>"`. |
+| `--sobrescribir-pdf` | Los PDF de `public/descargas/` **no se pisan**: si el de `RECURSOS_LUXXOR` es distinto, el script avisa y lo deja como está. Esta opción los reemplaza a propósito. |
+
+- Las 9 fotos que solo existen en el portafolio PDF se extraen del propio PDF (por sus dimensiones).
+- Toda foto publicada sale **sin metadatos** (EXIF, GPS, fecha, cámara, XMP, IPTC, perfil ICC): son obras de clientes y la ubicación no debe filtrarse. El script falla si una salida los conserva, y `pruebas/unitarias/recursos.test.ts` lo vuelve a comprobar.
+- La tabla de qué se publica, con sus recortes, está en `scripts/fotos.config.mjs`.
 
 ## Capturas visuales (Playwright)
 Las capturas de referencia que se versionan son **solo las de Linux** (`*-linux.png`), para que coincidan en cualquier máquina y en CI. Las de Windows (`*-win32.png`) son locales y están en `.gitignore`.
