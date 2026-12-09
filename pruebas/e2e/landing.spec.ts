@@ -89,7 +89,7 @@ test.describe("contenido apagado y datos", () => {
   test("los PDF de Descargas y del hero responden 200 con application/pdf", async ({ page, request }) => {
     await abrir(page, "/");
     const enlaces = [
-      page.getByRole("link", { name: "Descargar portafolio (PDF, 1,9 MB)" }),
+      page.getByRole("link", { name: /^Descargar portafolio \(PDF, \d+,\d MB\)$/ }),
       page.locator("#descargas").getByRole("link", { name: /Portafolio de ingeniería 2026/ }),
       page.locator("#descargas").getByRole("link", { name: /Tarjeta de presentación/ }),
     ];

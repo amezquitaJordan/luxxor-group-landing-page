@@ -4,6 +4,7 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { funciones } from "@/config/sitio";
 import { landing } from "@/contenido/landing";
+import { MARCADOR_PESO, conPeso, etiquetaPeso } from "@/lib/archivos";
 import { DESTINO_FOTOS, DESTINO_PDF, FOTOS_EXCLUIDAS, LIMITES, fotos, pdfs } from "@/scripts/fotos.config.mjs";
 
 const raiz = path.resolve(import.meta.dirname, "..", "..");
@@ -45,13 +46,14 @@ describe("salidas del script", () => {
     }
   });
 
-  it("el peso de cada PDF coincide con la etiqueta de Descargas", () => {
-    const etiquetaPeso = (bytes: number) => `${(bytes / 1_000_000).toFixed(1).replace(".", ",")} MB`;
+  it("el peso de cada PDF se calcula del archivo (no está escrito a mano)", () => {
     const porId = { portafolio: "luxxor-portafolio-2026.pdf", tarjeta: "luxxor-tarjeta.pdf" } as const;
     for (const archivo of landing.descargas.archivos) {
       const ruta = path.join(raiz, DESTINO_PDF, porId[archivo.id]);
       expect(existsSync(ruta)).toBe(true);
-      expect(archivo.detalle.endsWith(etiquetaPeso(statSync(ruta).size))).toBe(true);
+      // El texto no lleva el peso escrito: lleva el marcador y se calcula del archivo.
+      expect(archivo.detalle.endsWith(MARCADOR_PESO)).toBe(true);
+      expect(conPeso(archivo.detalle, `/descargas/${porId[archivo.id]}`).endsWith(etiquetaPeso(statSync(ruta).size))).toBe(true);
     }
   });
 });

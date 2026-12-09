@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, IBM_Plex_Sans_Condensed } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { BotonFlotanteWhatsApp } from "@/componentes/navegacion/BotonFlotanteWhatsApp";
 import { ControladorBotonFlotante } from "@/componentes/navegacion/ControladorBotonFlotante";
@@ -85,6 +86,7 @@ export default function DisenoRaiz({
           <BotonFlotanteWhatsApp />
           <ControladorBotonFlotante />
         </ProveedorTema>
+        <Analytics />
         <SpeedInsights />
       </body>
     </html>

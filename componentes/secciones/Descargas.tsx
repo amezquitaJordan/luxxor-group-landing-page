@@ -1,5 +1,6 @@
 import { Download } from "lucide-react";
 import { Seccion } from "@/componentes/ui/Seccion";
+import { conPeso } from "@/lib/archivos";
 import { archivosDescarga, idsSecciones, landing } from "@/contenido/landing";
 
 /**
@@ -20,7 +21,7 @@ export function Descargas({ enBanda = false }: { enBanda?: boolean }) {
             >
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="texto-cuerpo-fuerte">{archivo.titulo}</span>
-                <span className="texto-pequeno text-texto-secundario">{archivo.detalle}</span>
+                <span className="texto-pequeno text-texto-secundario">{conPeso(archivo.detalle, archivosDescarga[archivo.id])}</span>
               </span>
               <Download aria-hidden className="size-5 shrink-0" strokeWidth={1.75} />
             </a>

@@ -142,7 +142,7 @@ export const landing = {
         "Evaluación de vulnerabilidad sísmica, diseño y reforzamiento estructural bajo la NSR-10, en Cali y el suroccidente colombiano. Ingeniería que se mide, se calcula y se firma.", // 18:45 · PDF p.1
     },
     agendar: "Agendar visita técnica", // I15:18
-    descargarPortafolio: "Descargar portafolio (PDF, 1,9 MB)", // I15:20
+    descargarPortafolio: "Descargar portafolio (PDF, {peso})", // I15:20 · el peso se calcula del archivo (lib/archivos.ts)
     notaIlustrativa: "El modelo de la derecha es ilustrativo: desplazamientos exagerados, no es un resultado de análisis.", // 20:5327
     lienzo: {
       titulo: "Deriva por piso · ilustrativo", // I16:190;15:576
@@ -390,10 +390,10 @@ export const landing = {
 
   descargas: {
     titulo: "Descargas", // 17:280
-    // 17:283–17:290. Verificado con los PDF corregidos (14-nov-2026): 11 págs., 1 869 076 B; 2 págs., 467 519 B.
+    // 17:283–17:290. El peso se calcula del archivo real (lib/archivos.ts); portafolio vigente: 11 págs.; tarjeta: 2 págs.
     archivos: [
-      { id: "portafolio", titulo: "Portafolio de ingeniería 2026", detalle: "PDF · 11 páginas · 1,9 MB" },
-      { id: "tarjeta", titulo: "Tarjeta de presentación", detalle: "PDF · 2 páginas · 0,5 MB" },
+      { id: "portafolio", titulo: "Portafolio de ingeniería 2026", detalle: "PDF · 11 páginas · {peso}" },
+      { id: "tarjeta", titulo: "Tarjeta de presentación", detalle: "PDF · 2 páginas · {peso}" },
     ],
   },
 

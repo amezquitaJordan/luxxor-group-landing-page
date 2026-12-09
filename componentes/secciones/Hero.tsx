@@ -2,6 +2,7 @@ import { MarcoLienzo } from "@/componentes/lienzo-3d/MarcoLienzo";
 import { OcultarFlotanteMientrasVisible } from "@/componentes/navegacion/OcultarFlotanteMientrasVisible";
 import { Boton } from "@/componentes/ui/Boton";
 import { TextoAdaptable } from "@/componentes/ui/TextoAdaptable";
+import { conPeso } from "@/lib/archivos";
 import { enlaceWhatsApp, funciones, mensajesWhatsApp } from "@/config/sitio";
 import { archivosDescarga, idsSecciones, landing } from "@/contenido/landing";
 
@@ -44,7 +45,7 @@ export function Hero() {
             </Boton>
             {funciones.descargas && (
               <Boton href={archivosDescarga.portafolio} variante="secundario" anchoCompleto download className="md:w-auto">
-                {descargarPortafolio}
+                {conPeso(descargarPortafolio, archivosDescarga.portafolio)}
               </Boton>
             )}
           </div>
