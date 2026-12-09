@@ -155,7 +155,7 @@ export interface ContenidoLanding {
       titulo: string;
       descripcion: TextoResponsivo<string | TextoCliente>;
       /** Foto según el interruptor de clientes; null = la fila se pinta sin columna de foto. */
-      foto: { conNombre: IdFoto | null; sinNombre: IdFoto | null };
+      foto: { conNombre: IdFoto; sinNombre: IdFoto };
     }[];
   };
   equipo: { titulo: string; personas: readonly { nombre: string; rol: string }[] };
@@ -499,9 +499,8 @@ export const landing = {
             sinNombre: "Adecuación de locales y droguerías · fachadas, avisos y mobiliario.",
           },
         },
-        // 16:505 (foto 18, con letrero del cliente). Sin autorización de nombres no se importa ni se
-        // publica; la fila se pinta sin columna de foto. Al autorizarse: conNombre: "localComercial".
-        foto: { conNombre: null, sinNombre: null },
+        // 16:505 (foto 18, letrero de Super Farma: negocio del dueño, autorizada; solo en esta tarjeta).
+        foto: { conNombre: "localComercial", sinNombre: "localComercial" },
       },
       {
         titulo: "Acabados y carpintería", // 16:512
@@ -639,8 +638,8 @@ export function resolverTexto(texto: string | TextoCliente, nombresClientes: boo
 
 /** Foto de una fila de Complementarios según el interruptor de clientes. */
 export function resolverFoto(
-  foto: { conNombre: IdFoto | null; sinNombre: IdFoto | null },
+  foto: { conNombre: IdFoto; sinNombre: IdFoto },
   nombresClientes: boolean,
-): IdFoto | null {
+): IdFoto {
   return nombresClientes ? foto.conNombre : foto.sinNombre;
 }

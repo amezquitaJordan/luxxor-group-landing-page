@@ -47,7 +47,7 @@ export const FOTOS_EXCLUIDAS = Object.freeze([
 
 export const LIMITES = Object.freeze({ ladoMaximo: 1600, pesoMaximo: 400 * 1024 });
 
-/** Las 16 fotos publicables del zip (1–7, 12, 13, 15, 16, 18, 19, 21, 23, 24). */
+/** Fotos del zip con destino en la tabla (publicar indica si salen: 12 y 19 no). */
 export const fotos = Object.freeze([
   { origen: "15.jpeg", destino: "vulnerabilidad-medicion-fisura.jpg", nivel: "A", publicar: true },
   { origen: "13.jpeg", destino: "metodologia-levantamiento.jpg", nivel: "B", publicar: true },
@@ -64,12 +64,14 @@ export const fotos = Object.freeze([
   { origen: "21.jpeg", destino: "acabados-mueble-iluminado.jpg", nivel: "C", publicar: true, recorte: { izquierda: 400, arriba: 0, ancho: 880, alto: 960 }, motivoRecorte: "deja fuera un cuadro (pintura) a la izquierda y el tablero eléctrico" },
   // Nivel C. 24: se deja fuera de cuadro la cama con herramientas y ropa (esquina inferior derecha).
   { origen: "24.jpeg", destino: "acabados-panel-iluminado.jpg", nivel: "C", publicar: true, recorte: { izquierda: 0, arriba: 0, ancho: 960, alto: 680 }, motivoRecorte: "deja fuera una cama con herramientas y ropa (esquina inferior derecha)" },
-  // 18 y 19 llevan el letrero de un cliente (nombre sin autorización). Con funciones.nombresClientes = false
-  // no se procesan ni se importan, para que no queden servibles en el build. Al autorizarse:
-  // publicar: true y volver a añadirlas en contenido/fotos.ts y landing.ts.
-  { origen: "18.jpeg", destino: "complementario-local-comercial.jpg", nivel: "B", publicar: false, requiereNombresClientes: true },
-  // 19: recorte provisional que deja fuera los reflejos del vidrio (franja superior); revisarlo al autorizarla.
-  { origen: "19.jpeg", destino: "complementario-local-interior.jpg", nivel: "B", publicar: false, requiereNombresClientes: true, recorte: { izquierda: 0, arriba: 470, ancho: 960, alto: 810 }, motivoRecorte: "deja fuera los reflejos del vidrio (franja superior); provisional hasta autorizar la foto" },
+  // 18: letrero de Super Farma (negocio principal del dueño, autorización confirmada por Jordan, 9-dic-2026).
+  // Se publica SOLO en la tarjeta «Espacios comerciales» de Complementarios, no en la galería. El recorte deja
+  // fuera el letrero colgante de otro comercio (con nombre, teléfono y web legibles), a las personas del
+  // balcón y los logotipos de marcas de los estantes.
+  { origen: "18.jpeg", destino: "complementario-local-comercial.jpg", nivel: "B", publicar: true, recorte: { izquierda: 0, arriba: 255, ancho: 480, alto: 350 }, motivoRecorte: "deja fuera el letrero colgante de otro comercio (nombre, teléfono y web legibles), a las personas del balcón y los logotipos de marcas de los estantes" },
+  // 19: no se usa. Interior con logotipos grandes de marcas de terceros (ISDIN, Eucerin, Huggies, Tena…) y
+  // productos con rostros de bebés; la 18 recortada cubre la tarjeta sin esos riesgos.
+  { origen: "19.jpeg", destino: "complementario-local-interior.jpg", nivel: "B", publicar: false, recorte: { izquierda: 0, arriba: 470, ancho: 960, alto: 810 }, motivoRecorte: "deja fuera los reflejos del vidrio (franja superior); no publicada: marcas de terceros en primer plano" },
   // 12: estación total poco nítida (nivel C, «solo si hace falta»). No tiene lugar en el diseño.
   { origen: "12.jpeg", destino: "levantamiento-estacion-total.jpg", nivel: "C", publicar: false },
 ]);

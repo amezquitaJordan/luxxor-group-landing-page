@@ -44,7 +44,13 @@ Cada recorte (`recorte` o `recorteInferior` en `scripts/fotos.config.mjs`) lleva
 | `obra-ladera.jpg` | −230 px arriba, −100 px abajo | fecha de la cámara; paneles con el nombre de la misma marca, legibles a tamaño real |
 | `acabados-mueble-iluminado.jpg` | región 880×960 | un cuadro (pintura) y el tablero eléctrico |
 | `acabados-panel-iluminado.jpg` | región 960×680 | una cama con herramientas y ropa |
+| `complementario-local-comercial.jpg` (foto 18) | región 480×350 | letrero colgante de otro comercio (nombre, teléfono y web legibles), personas del balcón y logotipos de marcas de los estantes |
 | `caso-vivienda-construida.jpg`, `caso-vivienda-modelo.jpg`, `caso-vivienda-render.jpg` | ≈12 px arriba y abajo, 4–24 px a los lados | bordes difuminados (viñeta) del diseño del PDF; medidos por luminancia, no a ojo: en modo oscuro se verían como franjas |
+
+#### Fotos que no se publican
+- **Excluidas** (`FOTOS_EXCLUIDAS`, el script se niega a procesarlas): 8, 9, 10 (collages con texto), 11, 25, 26 (capturas de software), 14 (flyer), 17 (es el logo), 20 y 22 (poco nítidas), 27 y 29 (capturas de celular), 28 (marca de agua de terceros).
+- **En la tabla pero sin publicar** (`publicar: false`): 12 (estación total poco nítida, sin lugar en el diseño) y 19 (interior con logotipos de marcas de terceros en primer plano).
+- **Publicada solo en un sitio**: la 18 (letrero de Super Farma, negocio del dueño, autorización confirmada por Jordan) solo va en la tarjeta «Espacios comerciales» de Complementarios; no está en la galería. Un test lo comprueba.
 
 Las personas que aparecen en las fotos dieron su autorización (confirmado por Jordan); esa autorización no cubre a terceros, por eso se recortan marcas y se revisan placas de vehículos.
 

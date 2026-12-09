@@ -2,7 +2,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import path from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
-import { funciones } from "@/config/sitio";
+import { galeria } from "@/contenido/galeria";
 import { landing } from "@/contenido/landing";
 import { MARCADOR_PESO, conPeso, etiquetaPeso } from "@/lib/archivos";
 import { fotos as contenidoFotos } from "@/contenido/fotos";
@@ -100,29 +100,27 @@ describe("salidas del script", () => {
   });
 });
 
-describe("foto 18 (letrero de un cliente) con nombresClientes apagado", () => {
+describe("fotos 18 y 19 (locales de Super Farma)", () => {
   const foto18 = fotos.find((f) => f.origen === "18.jpeg")!;
-  const base = path.parse(foto18.destino).name; // complementario-local-comercial
+  const foto19 = fotos.find((f) => f.origen === "19.jpeg")!;
 
-  it("el interruptor está apagado", () => {
-    expect(funciones.nombresClientes).toBe(false);
+  it("la 18 se publica (autorizada por el dueño), recortada y con motivo", () => {
+    expect(foto18.publicar).toBe(true);
+    expect(foto18.recorte).toBeDefined();
+    expect(foto18.motivoRecorte).toMatch(/letrero colgante/);
+    expect(readdirSync(path.join(raiz, DESTINO_FOTOS))).toContain(foto18.destino);
   });
 
-  it("la tabla no la procesa", () => {
-    expect(foto18.publicar).toBe(false);
-    for (const foto of fotos.filter((f) => "requiereNombresClientes" in f && f.requiereNombresClientes)) {
-      expect(foto.publicar).toBe(funciones.nombresClientes);
-    }
+  it("solo la usa la tarjeta «Espacios comerciales»: no está en la galería ni en las obras", () => {
+    const base = path.parse(foto18.destino).name; // complementario-local-comercial
+    const fotosTs = readFileSync(path.join(raiz, "contenido", "fotos.ts"), "utf8");
+    expect(fotosTs.split(base).length - 1).toBe(1); // una sola importación
+    expect((galeria.map((f) => f.foto) as string[]).includes("localComercial")).toBe(false);
   });
 
-  it("no está en activos/fotos ni la importa contenido/fotos.ts", () => {
-    expect(readdirSync(path.join(raiz, DESTINO_FOTOS))).not.toContain(foto18.destino);
-    expect(readFileSync(path.join(raiz, "contenido", "fotos.ts"), "utf8")).not.toContain(base);
-  });
-
-  it("no queda en .next/static/media (si hay build)", () => {
-    const media = path.join(raiz, ".next", "static", "media");
-    if (!existsSync(media)) return;
-    expect(readdirSync(media).filter((archivo) => archivo.startsWith(base))).toEqual([]);
+  it("la 19 no se publica (marcas de terceros en primer plano) y las excluidas siguen fuera", () => {
+    expect(foto19.publicar).toBe(false);
+    expect(readdirSync(path.join(raiz, DESTINO_FOTOS))).not.toContain(foto19.destino);
+    for (const excluida of FOTOS_EXCLUIDAS) expect(fotos.some((f) => f.origen === excluida)).toBe(false);
   });
 });
