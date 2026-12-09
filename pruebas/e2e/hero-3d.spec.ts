@@ -52,6 +52,45 @@ test.describe("hero: lienzo 3D", () => {
     await expect(page.getByRole("button", { name: /pausar|reanudar/i })).toHaveCount(0);
   });
 
+  test("cruce suave: el canvas sube a opacity 1, el respaldo baja a 0 y queda oculto en el DOM; sin CLS ni descripción duplicada", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.addInitScript(() => {
+      (window as unknown as { __cls: number }).__cls = 0;
+      new PerformanceObserver((l) => {
+        for (const e of l.getEntries() as unknown as { hadRecentInput: boolean; value: number }[])
+          if (!e.hadRecentInput) (window as unknown as { __cls: number }).__cls += e.value;
+      }).observe({ type: "layout-shift", buffered: true });
+    });
+    await page.goto("/");
+    const lienzo = page.locator(LIENZO);
+    await expect(lienzo).toHaveAttribute("data-estado", "3d", { timeout: 20_000 });
+    await expect(lienzo).toHaveAttribute("data-cruzado", "true", { timeout: 3_000 });
+    await page.waitForTimeout(700); // 400 ms de cruce + margen
+    const respaldo = page.locator("[data-lienzo] [data-respaldo]");
+    await expect(respaldo).toHaveCount(1); // sigue en el DOM como respaldo
+    await expect(respaldo).toHaveAttribute("aria-hidden", "true");
+    expect(await respaldo.evaluate((e) => [getComputedStyle(e).opacity, getComputedStyle(e).visibility])).toEqual(["0", "hidden"]);
+    expect(await page.locator("[data-lienzo] canvas").evaluate((e) => getComputedStyle(e).opacity)).toBe("1");
+    expect(await page.locator("[data-lienzo] p").first().evaluate((e) => getComputedStyle(e).opacity)).toBe("1");
+    // Una sola descripción para lectores: el resumen sr-only; el SVG (con su descripción) está oculto.
+    await expect(page.locator("[data-lienzo] .sr-only")).toHaveCount(1);
+    await expect(page.locator("[data-lienzo] [aria-live]")).toHaveCount(0);
+    // El tamaño del lienzo no cambió con el cruce.
+    expect(await page.evaluate(() => (window as unknown as { __cls: number }).__cls)).toBeLessThan(0.01);
+  });
+
+  test("con movimiento reducido no hay cruce: el respaldo se queda visible y no hay canvas", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await page.waitForTimeout(1500);
+    const lienzo = page.locator(LIENZO);
+    await expect(lienzo).toHaveAttribute("data-estado", "respaldo");
+    await expect(lienzo).toHaveAttribute("data-cruzado", "false");
+    const respaldo = page.locator("[data-lienzo] [data-respaldo]");
+    expect(await respaldo.evaluate((e) => [getComputedStyle(e).opacity, getComputedStyle(e).visibility])).toEqual(["1", "visible"]);
+    await expect(page.locator("[data-lienzo] canvas")).toHaveCount(0);
+  });
+
   test("sin violaciones de accesibilidad con el movimiento activo", async ({ page }) => {
     await abrirConMovimiento(page);
     await expect(page.locator(LIENZO)).toHaveAttribute("data-estado", "3d", { timeout: 20_000 });
