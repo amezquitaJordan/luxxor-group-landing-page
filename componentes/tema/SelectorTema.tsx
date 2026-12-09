@@ -5,6 +5,7 @@ import { Monitor, Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { cn } from "@/lib/utils";
 import { useMontado } from "@/lib/hooks/useMontado";
+import { cambiarTemaConRevelado } from "@/lib/tema/transicionTema";
 
 const opciones = [
   { valor: "light", etiqueta: "Claro", Icono: Sun },
@@ -32,7 +33,8 @@ export function SelectorTema({ idEtiqueta }: { idEtiqueta: string }) {
     if (evento.key === "End") destino = opciones.length - 1;
     if (destino === null) return;
     evento.preventDefault();
-    setTheme(opciones[destino].valor);
+    const valor = opciones[destino].valor;
+    cambiarTemaConRevelado(() => setTheme(valor), botones.current[destino] ?? null);
     botones.current[destino]?.focus();
   }
 
@@ -55,7 +57,7 @@ export function SelectorTema({ idEtiqueta }: { idEtiqueta: string }) {
             role="radio"
             aria-checked={marcado}
             tabIndex={enfocable ? 0 : -1}
-            onClick={() => setTheme(valor)}
+            onClick={(evento) => cambiarTemaConRevelado(() => setTheme(valor), evento.currentTarget)}
             onKeyDown={(evento) => alTeclear(evento, indice)}
             className={cn(
               "texto-pequeno inline-flex h-11 items-center justify-center gap-2",

@@ -1,8 +1,10 @@
 "use client";
 
+import type { MouseEvent } from "react";
 import { Moon, Sun } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useMontado } from "@/lib/hooks/useMontado";
+import { cambiarTemaConRevelado } from "@/lib/tema/transicionTema";
 
 /**
  * Botón de tema (Figma 21:346): 44×44, borde borde/sutil, radio 2 px, ícono de 20 px.
@@ -19,9 +21,9 @@ export function BotonTema() {
       ? "Cambiar a modo claro"
       : "Cambiar a modo oscuro";
 
-  function alternar() {
+  function alternar(evento: MouseEvent<HTMLButtonElement>) {
     const actual = document.documentElement.getAttribute("data-theme");
-    setTheme(actual === "dark" ? "light" : "dark");
+    cambiarTemaConRevelado(() => setTheme(actual === "dark" ? "light" : "dark"), evento.currentTarget);
   }
 
   return (

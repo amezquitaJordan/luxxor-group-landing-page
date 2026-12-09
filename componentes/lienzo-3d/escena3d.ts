@@ -300,6 +300,20 @@ export function montarEscena(op: OpcionesEscena): ControlEscena {
   op.alFase(0);
   fasePrevia = 0;
 
+  // Cambio de tema en vivo: relee la paleta y repinta lo que no se recolorea cada cuadro.
+  const aplicarTema = () => {
+    if (destruido) return;
+    leerPaleta();
+    suelo.material.color.copy(cNeutro);
+    ondas.forEach((o) => (o.material as MeshBasicMaterial).color.copy(cNeutro));
+    camisas.forEach((fila) => fila.forEach((m) => m.material.color.copy(cRefuerzo)));
+    riostras.forEach((m) => m.material.color.copy(cRefuerzo));
+    actualizar(acumulado);
+    renderizador.render(escena, camara);
+  };
+  const observadorTema = new MutationObserver(aplicarTema);
+  observadorTema.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+
   return {
     reproducir() {
       enMarcha = true;
@@ -325,6 +339,7 @@ export function montarEscena(op: OpcionesEscena): ControlEscena {
       enMarcha = false;
       if (idRaf) cancelAnimationFrame(idRaf);
       observadorTamano.disconnect();
+      observadorTema.disconnect();
       lienzo.removeEventListener("webglcontextlost", alPerder);
       geometrias.forEach((g) => g.dispose());
       materiales.forEach((m) => m.dispose());

@@ -355,6 +355,24 @@
     }
   }
 
+
+  /*
+   * Revelado circular del cambio de tema (View Transitions, lib/tema/transicionTema.ts). La animación de
+   * clip-path la crea el script; aquí solo se apaga el fundido por defecto. Con movimiento reducido el
+   * script ni siquiera inicia la transición.
+   */
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(root) {
+    z-index: 0;
+  }
+  ::view-transition-new(root) {
+    z-index: 1;
+  }
+
   /* Movimiento reducido: sin desplazamientos, solo opacidad. */
   @media (prefers-reduced-motion: reduce) {
     .menu-movil,
